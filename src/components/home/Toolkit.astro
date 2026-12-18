@@ -1,0 +1,99 @@
+---
+import { toolkit } from '../../data/toolkit';
+import SectionHeading from '../SectionHeading.astro';
+---
+
+<section id="toolkit" class="section" aria-labelledby="toolkit-title">
+  <div class="container">
+    <SectionHeading number="03" title="Toolkit" id="toolkit-title" />
+
+    <div class="layout">
+      <p class="intro">What I build with, grouped by where it sits in the stack.</p>
+      <dl class="groups">
+        {
+          toolkit.map((group) => (
+            <div class="group">
+              <dt class="label">{group.group}</dt>
+              <dd>
+                <ul role="list">
+                  {group.items.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </div>
+</section>
+
+<style>
+  .layout {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+  }
+
+  .intro,
+  .groups {
+    grid-column: 3 / -1;
+  }
+
+  .intro {
+    max-width: 34rem;
+    margin-bottom: 2rem;
+    color: var(--muted);
+  }
+
+  .groups {
+    border-top: 1px solid var(--rule);
+  }
+
+  /* Each group is one row of a spec sheet: name on the left, tools on the right. */
+  .group {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 7fr);
+    column-gap: var(--col-gap);
+    align-items: baseline;
+    padding-block: 1.05rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0;
+  }
+
+  li {
+    font-size: 1.0625rem;
+  }
+
+  /* A thin dot between tools, drawn in CSS so screen readers don't read it out. */
+  li:not(:last-child)::after {
+    content: '';
+    display: inline-block;
+    width: 3px;
+    height: 3px;
+    margin-inline: 0.8rem;
+    border-radius: 50%;
+    background: var(--subtle);
+    vertical-align: middle;
+  }
+
+  @media (max-width: 64rem) {
+    .intro,
+    .groups {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .group {
+      grid-template-columns: 1fr;
+      row-gap: 0.4rem;
+    }
+  }
+</style>

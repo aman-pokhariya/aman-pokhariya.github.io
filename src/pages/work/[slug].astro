@@ -1,0 +1,331 @@
+---
+// One page per project, made from the Markdown files in src/content/work/.
+import { render } from 'astro:content';
+import Icon from '../../components/Icon.astro';
+import WorkPlate from '../../components/WorkPlate.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getWork, isExternal, pad, workUrl, type Work } from '../../lib/work';
+
+export async function getStaticPaths() {
+  const work = await getWork();
+  return work.map((entry, index) => ({
+    params: { slug: entry.id },
+    props: {
+      entry,
+      number: index + 1,
+      previous: work[(index - 1 + work.length) % work.length],
+      next: work[(index + 1) % work.length],
+    },
+  }));
+}
+
+interface Props {
+  entry: Work;
+  number: number;
+  previous: Work;
+  next: Work;
+}
+
+const { entry, number, previous, next } = Astro.props;
+const { title, summary, category, stack, year, role, live, code } = entry.data;
+const { Content, headings } = await render(entry);
+// Longer write-ups get a small "On this page" list beside the text.
+const sections = headings.filter((heading) => heading.depth === 2);
+---
+
+<BaseLayout title={title} description={summary} type="article">
+  <article class="case">
+    <div class="progress no-print" aria-hidden="true"></div>
+
+    <header class="container head">
+      <nav class="crumbs label" aria-label="Breadcrumb">
+        <ol role="list">
+          <li><a href="/work">Work</a></li>
+          <li aria-current="page">{pad(number)} / {title}</li>
+        </ol>
+      </nav>
+      <h1>{title}</h1>
+      <p class="lede">{summary}</p>
+
+      <dl class="meta">
+        <div>
+          <dt class="label">Category</dt>
+          <dd>{category}</dd>
+        </div>
+        {
+          role && (
+            <div>
+              <dt class="label">Role</dt>
+              <dd>{role}</dd>
+            </div>
+          )
+        }
+        {
+          year && (
+            <div>
+              <dt class="label">Year</dt>
+              <dd>{year}</dd>
+            </div>
+          )
+        }
+        <div class="wide">
+          <dt class="label">Built with</dt>
+          <dd>{stack.join(', ')}</dd>
+        </div>
+        {
+          (live || code) && (
+            <div>
+              <dt class="label">Links</dt>
+              <dd class="links">
+                {live && (
+                  <a class="arrow-link" href={live}>
+                    Live site
+                    <Icon name={isExternal(live) ? 'arrow-up-right' : 'arrow-right'} />
+                  </a>
+                )}
+                {code && (
+                  <a class="arrow-link" href={code}>
+                    Source code
+                    <Icon name="arrow-up-right" />
+                  </a>
+                )}
+              </dd>
+            </div>
+          )
+        }
+      </dl>
+    </header>
+
+    <div class="container">
+      <WorkPlate entry={entry} number={number} size="hero" live />
+    </div>
+
+    <div class="container body">
+      {
+        sections.length > 2 && (
+          <nav class="toc no-print" aria-label="On this page">
+            <p class="label">On this page</p>
+            <ol role="list">
+              {sections.map((heading) => (
+                <li>
+                  <a href={`#${heading.slug}`}>{heading.text}</a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )
+      }
+      <div class="prose">
+        <Content />
+      </div>
+    </div>
+
+    <nav class="container pager no-print" aria-label="More projects">
+      <a class="pager-link" href={workUrl(previous)} rel="prev">
+        <span class="label"><Icon name="arrow-left" /> Previous</span>
+        <span class="pager-title">{previous.data.title}</span>
+      </a>
+      <a class="pager-link pager-link--next" href={workUrl(next)} rel="next">
+        <span class="label">Next <Icon name="arrow-right" /></span>
+        <span class="pager-title">{next.data.title}</span>
+      </a>
+    </nav>
+  </article>
+</BaseLayout>
+
+<style>
+  /* A thin accent line at the top that fills as you read. Scroll-driven
+     animation, so no JavaScript; browsers without it simply don't show it. */
+  .progress {
+    display: none;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .progress {
+      display: block;
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 45;
+      height: 2px;
+      background: var(--accent);
+      transform-origin: left;
+      /* Empty by default, so a page too short to scroll shows no bar. */
+      scale: 0 1;
+      /* Separate properties on purpose; see the note in Header.astro. */
+      animation-name: read;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root);
+    }
+  }
+
+  @keyframes read {
+    from {
+      scale: 0 1;
+    }
+    to {
+      scale: 1 1;
+    }
+  }
+
+  .head {
+    padding-top: clamp(3rem, 9vh, 6rem);
+    padding-bottom: clamp(2.5rem, 5vw, 3.5rem);
+  }
+
+  .crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .crumbs li + li::before {
+    content: '/';
+    margin-right: 0.5rem;
+    color: var(--subtle);
+  }
+
+  .crumbs a {
+    text-decoration: none;
+  }
+
+  .crumbs a:hover {
+    color: var(--ink);
+  }
+
+  h1 {
+    margin-top: 1.25rem;
+    font-size: var(--text-3xl);
+    letter-spacing: -0.028em;
+  }
+
+  .lede {
+    max-width: 42rem;
+    margin-top: 1.25rem;
+  }
+
+  .meta {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.5rem var(--col-gap);
+    margin-top: clamp(2rem, 5vw, 3rem);
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .meta dd {
+    margin-top: 0.4rem;
+    font-size: 0.9375rem;
+  }
+
+  .meta .wide {
+    grid-column: span 2;
+  }
+
+  .meta .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+  }
+
+  .body {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+    padding-top: clamp(3rem, 7vw, 5rem);
+  }
+
+  .prose {
+    grid-column: 4 / span 7;
+    min-width: 0;
+  }
+
+  .toc {
+    grid-column: 1 / span 2;
+    grid-row: 1;
+    align-self: start;
+    position: sticky;
+    top: calc(var(--header) + 2rem);
+    padding-top: 0.4rem;
+    font-size: var(--text-sm);
+  }
+
+  .toc ol {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 0.85rem;
+    padding-left: 0.85rem;
+    border-left: 1px solid var(--rule);
+  }
+
+  .toc a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .toc a:hover {
+    color: var(--ink);
+  }
+
+  .pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--col-gap);
+    margin-top: var(--section);
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--ink);
+  }
+
+  .pager-link {
+    display: grid;
+    gap: 0.6rem;
+    text-decoration: none;
+  }
+
+  .pager-link .label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .pager-link--next {
+    justify-items: end;
+    text-align: right;
+  }
+
+  .pager-title {
+    font-family: var(--font-serif);
+    font-size: var(--text-xl);
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    transition: color var(--fast) var(--ease);
+  }
+
+  .pager-link:hover .pager-title {
+    color: var(--accent);
+  }
+
+  @media (max-width: 64rem) {
+    .prose {
+      grid-column: 1 / span 9;
+    }
+
+    .toc {
+      display: none;
+    }
+  }
+
+  @media (max-width: 48rem) {
+    .meta {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .prose {
+      grid-column: 1 / -1;
+    }
+
+    .pager-title {
+      font-size: var(--text-lg);
+    }
+  }
+</style>

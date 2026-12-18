@@ -1,0 +1,303 @@
+---
+import Icon from '../../components/Icon.astro';
+import { profile } from '../../data/profile';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { CATEGORIES } from '../../lib/taxonomy';
+import { getWork, isExternal, pad, slugify, workUrl } from '../../lib/work';
+
+const work = await getWork();
+
+const filters = CATEGORIES.map((name) => ({
+  name,
+  slug: slugify(name),
+  count: work.filter((entry) => entry.data.category === name).length,
+})).filter((filter) => filter.count > 0);
+
+// The filter buttons need no JavaScript. Each one is a radio button, and for
+// each category one CSS rule hides the other rows while its button is checked.
+const filterCss = filters
+  .map(
+    (filter) =>
+      `.index:has(#filter-${filter.slug}:checked) .row:not([data-category='${filter.slug}']) { display: none; }`,
+  )
+  .join('\n');
+---
+
+<BaseLayout
+  title="Work"
+  description={`All ${work.length} projects by ${profile.name}, from first HTML pages to full-stack applications.`}
+>
+  <style slot="head" is:inline set:html={filterCss}></style>
+
+  <div class="index">
+    <header class="container page-head">
+      <p class="label">Index</p>
+      <h1>Work</h1>
+      <p class="lede">
+        Everything I’ve built so far: {work.length} projects, from my first HTML pages to full-stack applications. Each one
+        has a page with the details.
+      </p>
+    </header>
+
+    <div class="container">
+      <fieldset class="filters">
+        <legend class="visually-hidden">Show projects in one category</legend>
+        <input type="radio" name="category" id="filter-all" checked />
+        <label for="filter-all">All <span class="count">{work.length}</span></label>
+        {
+          filters.map((filter) => (
+            <>
+              <input type="radio" name="category" id={`filter-${filter.slug}`} />
+              <label for={`filter-${filter.slug}`}>
+                {filter.name} <span class="count">{filter.count}</span>
+              </label>
+            </>
+          ))
+        }
+      </fieldset>
+
+      <div class="columns label" aria-hidden="true">
+        <span>No.</span>
+        <span>Project</span>
+        <span>Category</span>
+        <span>Built with</span>
+        <span>Links</span>
+      </div>
+
+      <ol class="rows" role="list">
+        {
+          work.map((entry, index) => {
+            const { title, summary, category, stack, live, code } = entry.data;
+            return (
+              <li class="row" data-category={slugify(category)}>
+                <span class="number label">{pad(index + 1)}</span>
+                <div class="project">
+                  <h2>
+                    <a class="row-link" href={workUrl(entry)}>
+                      {title}
+                    </a>
+                  </h2>
+                  <p class="summary">{summary}</p>
+                </div>
+                <p class="category">
+                  <span class="visually-hidden">Category: </span>
+                  {category}
+                </p>
+                <p class="stack">
+                  <span class="visually-hidden">Built with: </span>
+                  {stack.join(', ')}
+                </p>
+                <p class="links">
+                  {live && (
+                    <a class="arrow-link" href={live}>
+                      Live<span class="visually-hidden"> site of {title}</span>
+                      <Icon name={isExternal(live) ? 'arrow-up-right' : 'arrow-right'} />
+                    </a>
+                  )}
+                  {code && (
+                    <a class="arrow-link" href={code}>
+                      Code<span class="visually-hidden"> of {title}</span>
+                      <Icon name="arrow-up-right" />
+                    </a>
+                  )}
+                </p>
+              </li>
+            );
+          })
+        }
+      </ol>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-head {
+    padding-top: clamp(3.5rem, 10vh, 7rem);
+    padding-bottom: clamp(2.5rem, 6vw, 4rem);
+  }
+
+  h1 {
+    margin-top: 1rem;
+    font-size: var(--text-3xl);
+    letter-spacing: -0.028em;
+  }
+
+  .page-head .lede {
+    margin-top: 1.25rem;
+  }
+
+  /* Filter chips. The radio buttons are hidden but still work with the keyboard. */
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 2.5rem;
+    padding: 0;
+    border: 0;
+  }
+
+  .filters input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .filters label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 2.25rem;
+    padding: 0 0.9rem;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    color: var(--muted);
+    font-size: 0.9375rem;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      color var(--fast) var(--ease),
+      border-color var(--fast) var(--ease),
+      background-color var(--fast) var(--ease);
+  }
+
+  .filters label:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+
+  .filters input:checked + label {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  .filters input:focus-visible + label {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .count {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    opacity: 0.7;
+  }
+
+  /* The list, laid out like a table. */
+  .columns,
+  .row {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 5fr) minmax(0, 2fr) minmax(0, 3fr) 7.5rem;
+    column-gap: var(--col-gap);
+  }
+
+  .columns {
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--ink);
+  }
+
+  .rows {
+    isolation: isolate;
+  }
+
+  .row {
+    position: relative;
+    align-items: baseline;
+    padding-block: 1.35rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  /* The hover highlight reaches a little past the text on both sides, while the
+     row's dividing line stays exactly in line with the header rule. */
+  .row::before {
+    content: '';
+    position: absolute;
+    inset: 0 -0.75rem;
+    z-index: -1;
+    border-radius: var(--radius-sm);
+    transition: background-color var(--fast) var(--ease);
+  }
+
+  .row:hover::before {
+    background: color-mix(in oklab, var(--surface) 75%, transparent);
+  }
+
+  .row h2 {
+    font-size: var(--text-lg);
+    letter-spacing: -0.01em;
+  }
+
+  /* The title link stretches over the whole row, so the row is one big target. */
+  .row-link {
+    text-decoration: none;
+  }
+
+  .row-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .row:hover .row-link {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+  }
+
+  .summary {
+    margin-top: 0.35rem;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+
+  .category,
+  .stack {
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+
+  .stack {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+  }
+
+  .links {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+    font-size: 0.875rem;
+  }
+
+  /* Links inside the row sit above the stretched title link. */
+  .links a {
+    position: relative;
+    z-index: 1;
+  }
+
+  @media (max-width: 56rem) {
+    .columns {
+      display: none;
+    }
+
+    .row {
+      grid-template-columns: 2.5rem minmax(0, 1fr);
+      row-gap: 0.4rem;
+    }
+
+    .project,
+    .category,
+    .stack,
+    .links {
+      grid-column: 2;
+    }
+
+    .category {
+      display: none;
+    }
+
+    .links {
+      flex-direction: row;
+      gap: 1.25rem;
+      margin-top: 0.35rem;
+    }
+  }
+</style>

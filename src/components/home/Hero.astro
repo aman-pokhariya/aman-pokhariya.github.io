@@ -1,0 +1,190 @@
+---
+import { profile } from '../../data/profile';
+import { typeset } from '../../lib/typography';
+import CopyEmailButton from '../CopyEmailButton.astro';
+import Icon from '../Icon.astro';
+import LocalTime from '../LocalTime.astro';
+
+// Words wrapped in *asterisks* in the headline are set in italics.
+const headline = typeset(profile.headline).split(/\*(.+?)\*/);
+---
+
+<section class="hero container" aria-labelledby="hero-title">
+  <p class="eyebrow label reveal" style="--i: 0">{profile.name} — {profile.role}</p>
+
+  <h1 id="hero-title" class="reveal" style="--i: 1">
+    {headline.map((part, index) => (index % 2 === 1 ? <em>{part}</em> : part))}
+  </h1>
+
+  <p class="intro reveal" style="--i: 2">{typeset(profile.intro)}</p>
+
+  <div class="actions reveal" style="--i: 3">
+    <a class="button button--primary" href="#work">
+      Selected work
+      <Icon name="arrow-down" />
+    </a>
+    <CopyEmailButton class="button" />
+    <ul class="elsewhere" role="list">
+      {
+        profile.socials.map((social) => (
+          <li>
+            <a class="arrow-link" href={social.href}>
+              {social.label}
+              <Icon name="arrow-up-right" />
+            </a>
+          </li>
+        ))
+      }
+      {
+        profile.resume && (
+          <li>
+            <a class="arrow-link" href={profile.resume}>
+              Résumé
+              <Icon name="download" />
+            </a>
+          </li>
+        )
+      }
+    </ul>
+  </div>
+
+  <dl class="facts reveal" style="--i: 4">
+    {
+      profile.availability && (
+        <div>
+          <dt class="label">Status</dt>
+          <dd>
+            <span class="pulse" aria-hidden="true" />
+            {profile.availability}
+          </dd>
+        </div>
+      )
+    }
+    <div>
+      <dt class="label">Based in</dt>
+      <dd>{profile.location}</dd>
+    </div>
+    <div>
+      <dt class="label">Focus</dt>
+      <dd>{profile.focus}</dd>
+    </div>
+    <div>
+      <dt class="label">Local time</dt>
+      <dd><LocalTime timeZone={profile.timeZone} label={profile.timeZoneLabel} /></dd>
+    </div>
+  </dl>
+</section>
+
+<style>
+  .hero {
+    padding-top: clamp(3.5rem, 11vh, 8rem);
+  }
+
+  .eyebrow {
+    margin-bottom: clamp(1.25rem, 3vw, 2rem);
+  }
+
+  h1 {
+    max-width: 21ch;
+    font-size: var(--text-3xl);
+    font-weight: 380;
+    line-height: 1.02;
+    letter-spacing: -0.028em;
+  }
+
+  h1 em {
+    font-style: italic;
+    font-weight: 360;
+  }
+
+  .intro {
+    max-width: 38rem;
+    margin-top: clamp(1.5rem, 3vw, 2rem);
+    color: var(--muted);
+    font-size: var(--text-md);
+    line-height: 1.55;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 2.25rem;
+  }
+
+  .button :global(.icon--arrow-down) {
+    transition: translate var(--fast) var(--ease);
+  }
+
+  .button:hover :global(.icon--arrow-down) {
+    translate: 0 2px;
+  }
+
+  .elsewhere {
+    display: flex;
+    gap: 1.25rem;
+    margin-left: 0.75rem;
+    font-size: 0.9375rem;
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.5rem var(--col-gap);
+    margin-top: clamp(3.5rem, 9vw, 6.5rem);
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .facts dd {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.4rem;
+    font-size: 0.9375rem;
+  }
+
+  /* The green "available" dot, with a slow ring around it. */
+  .pulse {
+    position: relative;
+    width: 7px;
+    height: 7px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--positive);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .pulse::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border: 1px solid var(--positive);
+      border-radius: 50%;
+      animation: ring 2.4s var(--ease) infinite;
+    }
+  }
+
+  @keyframes ring {
+    from {
+      opacity: 0.8;
+      scale: 0.5;
+    }
+    to {
+      opacity: 0;
+      scale: 1.6;
+    }
+  }
+
+  @media (max-width: 48rem) {
+    .facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .elsewhere {
+      width: 100%;
+      margin: 0.5rem 0 0;
+    }
+  }
+</style>

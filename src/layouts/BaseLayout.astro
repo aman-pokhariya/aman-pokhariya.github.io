@@ -1,0 +1,147 @@
+---
+// The frame around every page: <head> tags, header, footer, the command menu
+// and the toast message area.
+import { Font } from 'astro:assets';
+import CommandMenu from '../components/CommandMenu.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { profile } from '../data/profile';
+import '../styles/global.css';
+
+interface Props {
+  /** The page's own title. The site name is added after it. Leave it out on the home page. */
+  title?: string;
+  description?: string;
+  /** The picture shown in link previews, a path inside public/. */
+  image?: string;
+  type?: 'website' | 'article';
+  /** Keep this page out of search results (used by the 404 page). */
+  noindex?: boolean;
+}
+
+const { title, description = profile.description, image = '/og.png', type = 'website', noindex = false } = Astro.props;
+
+const fullTitle = title ? `${title} · ${profile.name}` : `${profile.name} · ${profile.role}`;
+// "/work/campusswap.html" and "/work/campusswap" are the same page; link to the short one.
+const path = Astro.url.pathname.replace(/(index)?\.html$/, '').replace(/(.)\/$/, '$1');
+const canonical = new URL(path, Astro.site);
+const imageUrl = new URL(image, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={profile.name} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta name="theme-color" content="#f4f3ee" />
+    <meta name="color-scheme" content="light dark" />
+
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${profile.name}, ${profile.role}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Runs before anything is drawn: picks the saved (or the device's) theme so the
+         page never flashes the wrong colours, and notes Macs so shortcuts read "⌘K". -->
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        let theme = null;
+        try {
+          theme = localStorage.getItem('theme');
+        } catch {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        root.dataset.theme = theme;
+        if (theme === 'dark') document.querySelector('meta[name="theme-color"]').content = '#121211';
+        if (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) root.dataset.platform = 'mac';
+      })();
+    </script>
+
+    <Font cssVariable="--font-sans" preload={[{ style: 'normal' }]} />
+    <Font cssVariable="--font-serif" preload={[{ style: 'normal' }]} />
+    <Font cssVariable="--font-mono" />
+
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    <CommandMenu />
+    <div class="toast no-print" role="status" aria-live="polite" data-toast data-visible="false"></div>
+
+    <span hidden data-signature={profile.name} data-source={profile.source}></span>
+
+    <script>
+      import '../scripts/copy-buttons';
+
+      // A hello for anyone who opens the developer tools.
+      const signature = document.querySelector<HTMLElement>('[data-signature]')?.dataset;
+      if (signature) {
+        console.log(
+          `%c${signature.signature}%c\nThanks for looking under the hood. This site is built with Astro, TypeScript and hand-written CSS.\nSource: ${signature.source}`,
+          'font: 500 20px Georgia, serif; padding: 6px 0',
+          'font: 12px ui-monospace, monospace; line-height: 1.6',
+        );
+      }
+    </script>
+
+    <style>
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: 1.5rem;
+        z-index: 60;
+        padding: 0.65rem 1rem;
+        border-radius: var(--radius);
+        background: var(--ink);
+        color: var(--bg);
+        font-size: var(--text-sm);
+        box-shadow: var(--shadow);
+        pointer-events: none;
+        translate: -50% 0;
+        transition:
+          opacity 200ms var(--ease),
+          translate 260ms var(--ease);
+      }
+
+      /* Fade and lift in the first time it appears... */
+      @starting-style {
+        .toast {
+          opacity: 0;
+          translate: -50% 8px;
+        }
+      }
+
+      /* ...and fade out again afterwards. */
+      .toast[data-visible='false'] {
+        opacity: 0;
+        translate: -50% 8px;
+      }
+
+      .toast:empty {
+        display: none;
+      }
+    </style>
+  </body>
+</html>

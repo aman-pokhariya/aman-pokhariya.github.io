@@ -1,0 +1,58 @@
+---
+import Icon from './Icon.astro';
+---
+
+<button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false">
+  <span class="visually-hidden">Dark theme</span>
+  <Icon name="moon" class="for-light" />
+  <Icon name="sun" class="for-dark" />
+</button>
+
+<script>
+  import { getTheme, toggleTheme } from '../scripts/theme';
+
+  // aria-pressed tells screen readers whether dark theme is on.
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]')) {
+    const sync = () => button.setAttribute('aria-pressed', String(getTheme() === 'dark'));
+    sync();
+    button.addEventListener('click', toggleTheme);
+    document.addEventListener('themechange', sync);
+  }
+</script>
+
+<style>
+  .theme-toggle {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--radius);
+    color: var(--muted);
+    transition:
+      color var(--fast) var(--ease),
+      background-color var(--fast) var(--ease);
+  }
+
+  .theme-toggle:hover {
+    color: var(--ink);
+    background: var(--surface);
+  }
+
+  .theme-toggle :global(.icon) {
+    width: 1.15rem;
+    height: 1.15rem;
+    grid-area: 1 / 1;
+    transition:
+      opacity 240ms var(--ease),
+      rotate 400ms var(--ease),
+      scale 400ms var(--ease);
+  }
+
+  /* Show the moon in light mode (click for dark) and the sun in dark mode. */
+  :global([data-theme='dark']) .theme-toggle :global(.for-light),
+  :global(:root:not([data-theme='dark'])) .theme-toggle :global(.for-dark) {
+    opacity: 0;
+    rotate: -60deg;
+    scale: 0.6;
+  }
+</style>

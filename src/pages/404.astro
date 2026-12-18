@@ -1,0 +1,49 @@
+---
+import Icon from '../components/Icon.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Page not found" noindex>
+  <section class="container missing">
+    <p class="label">Error 404</p>
+    <h1>This page doesn’t exist.</h1>
+    <p class="lede">
+      It may have moved, or the address has a typo. Try one of these instead, or press <kbd>/</kbd> to search the site.
+    </p>
+    <ul class="links" role="list">
+      <li>
+        <a class="arrow-link" href="/">Home <Icon name="arrow-right" /></a>
+      </li>
+      <li>
+        <a class="arrow-link" href="/work">All work <Icon name="arrow-right" /></a>
+      </li>
+      <li>
+        <a class="arrow-link" href="/#contact">Contact <Icon name="arrow-right" /></a>
+      </li>
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  .missing {
+    padding-top: clamp(4rem, 14vh, 9rem);
+  }
+
+  h1 {
+    max-width: 14ch;
+    margin-top: 1rem;
+    font-size: var(--text-3xl);
+    letter-spacing: -0.028em;
+  }
+
+  .lede {
+    margin-top: 1.5rem;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 2rem;
+    margin-top: 2.5rem;
+  }
+</style>

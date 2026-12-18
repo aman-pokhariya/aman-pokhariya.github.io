@@ -1,0 +1,156 @@
+---
+import { getWork, isExternal, pad, workUrl } from '../../lib/work';
+import Icon from '../Icon.astro';
+import SectionHeading from '../SectionHeading.astro';
+import WorkPlate from '../WorkPlate.astro';
+
+const work = await getWork();
+const featured = work.filter((entry) => entry.data.featured);
+---
+
+<section id="work" class="section" aria-labelledby="work-title">
+  <div class="container">
+    <SectionHeading number="01" title="Selected work" id="work-title">
+      <a slot="aside" class="arrow-link" href="/work">
+        All {work.length} projects
+        <Icon name="arrow-right" />
+      </a>
+    </SectionHeading>
+
+    <ol class="featured" role="list">
+      {
+        featured.map((entry) => {
+          const number = work.indexOf(entry) + 1;
+          const { title, summary, category, stack, live, code } = entry.data;
+          return (
+            <li class="entry">
+              {/* The picture repeats the title link, so it's hidden from screen
+                  readers and skipped by the Tab key. */}
+              <a class="plate-link" href={workUrl(entry)} tabindex="-1" aria-hidden="true">
+                <WorkPlate entry={entry} number={number} />
+              </a>
+              <div class="details">
+                <p class="label">
+                  {pad(number)} / {category}
+                </p>
+                <h3>
+                  <a href={workUrl(entry)}>{title}</a>
+                </h3>
+                <p class="summary">{summary}</p>
+                <p class="stack">{stack.join(' · ')}</p>
+                <ul class="links" role="list">
+                  <li>
+                    <a class="arrow-link" href={workUrl(entry)}>
+                      Case study<span class="visually-hidden">: {title}</span>
+                      <Icon name="arrow-right" />
+                    </a>
+                  </li>
+                  {live && (
+                    <li>
+                      <a class="arrow-link" href={live}>
+                        Live site<span class="visually-hidden"> of {title}</span>
+                        <Icon name={isExternal(live) ? 'arrow-up-right' : 'arrow-right'} />
+                      </a>
+                    </li>
+                  )}
+                  {code && (
+                    <li>
+                      <a class="arrow-link" href={code}>
+                        Source<span class="visually-hidden"> code of {title}</span>
+                        <Icon name="arrow-up-right" />
+                      </a>
+                    </li>
+                  )}
+                </ul>
+              </div>
+            </li>
+          );
+        })
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .featured {
+    display: grid;
+    gap: clamp(3.5rem, 8vw, 6.5rem);
+  }
+
+  .entry {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+    align-items: start;
+  }
+
+  .plate-link {
+    grid-column: 1 / span 7;
+    display: block;
+    border-radius: var(--radius);
+    text-decoration: none;
+  }
+
+  .details {
+    grid-column: 9 / -1;
+    padding-top: 0.35rem;
+  }
+
+  h3 {
+    margin-top: 0.85rem;
+    font-size: var(--text-xl);
+  }
+
+  h3 a {
+    text-decoration: none;
+  }
+
+  h3 a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+  }
+
+  .summary {
+    margin-top: 0.9rem;
+    color: var(--muted);
+  }
+
+  .stack {
+    margin-top: 1.1rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--rule);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.4rem;
+    margin-top: 1.4rem;
+    font-size: 0.9375rem;
+  }
+
+  @media (max-width: 64rem) {
+    .plate-link {
+      grid-column: 1 / span 7;
+    }
+
+    .details {
+      grid-column: 8 / -1;
+    }
+  }
+
+  @media (max-width: 48rem) {
+    .plate-link,
+    .details {
+      grid-column: 1 / -1;
+    }
+
+    .details {
+      padding-top: 1.25rem;
+    }
+  }
+</style>

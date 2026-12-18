@@ -1,0 +1,28 @@
+---
+import About from '../components/home/About.astro';
+import Contact from '../components/home/Contact.astro';
+import Hero from '../components/home/Hero.astro';
+import SelectedWork from '../components/home/SelectedWork.astro';
+import Toolkit from '../components/home/Toolkit.astro';
+import { profile } from '../data/profile';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+// Tells search engines who this site is about (schema.org "Person").
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: profile.name,
+  jobTitle: profile.role,
+  url: Astro.site?.href,
+  sameAs: profile.socials.map((social) => social.href),
+};
+---
+
+<BaseLayout>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(person)} />
+  <Hero />
+  <SelectedWork />
+  <About />
+  <Toolkit />
+  <Contact />
+</BaseLayout>

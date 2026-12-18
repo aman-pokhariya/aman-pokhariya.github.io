@@ -1,0 +1,177 @@
+---
+import { Picture } from 'astro:assets';
+import portrait from '../../assets/aman.webp';
+import { education } from '../../data/education';
+import { profile } from '../../data/profile';
+import { typeset } from '../../lib/typography';
+import SectionHeading from '../SectionHeading.astro';
+
+const [first, ...rest] = profile.about.map(typeset);
+---
+
+<section id="about" class="section" aria-labelledby="about-title">
+  <div class="container">
+    <SectionHeading number="02" title="About" id="about-title" />
+
+    <div class="layout">
+      <div class="text">
+        <p class="first">{first}</p>
+        {rest.map((paragraph) => <p>{paragraph}</p>)}
+
+        {
+          education.length > 0 && (
+            <div class="education">
+              <h3 class="label">Education</h3>
+              <ul role="list">
+                {education.map((item) => (
+                  <li>
+                    <div>
+                      <p class="course">{item.course}</p>
+                      <p class="school">{item.school}</p>
+                    </div>
+                    <p class="years">
+                      {item.years}
+                      {item.note && <span class="note">{item.note}</span>}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+      </div>
+
+      <figure class="portrait">
+        <Picture
+          src={portrait}
+          formats={['avif']}
+          fallbackFormat="webp"
+          widths={[280, 420, 560]}
+          sizes="(min-width: 64rem) 18rem, (min-width: 48rem) 30vw, 14rem"
+          alt={`Portrait of ${profile.name}`}
+        />
+        <figcaption class="label">
+          <span>Fig. 1</span>
+          <span>{profile.name}</span>
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<style>
+  .layout {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+    align-items: start;
+  }
+
+  .text {
+    grid-column: 3 / span 6;
+  }
+
+  .text > * + * {
+    margin-top: 1.15em;
+  }
+
+  .first {
+    font-family: var(--font-serif);
+    font-size: var(--text-lg);
+    line-height: 1.4;
+    letter-spacing: -0.005em;
+  }
+
+  .text p:not(.first) {
+    color: color-mix(in oklab, var(--ink) 86%, var(--bg));
+  }
+
+  .portrait {
+    grid-column: 10 / -1;
+  }
+
+  /* Black and white, printed onto the page: in the light theme the photo's white
+     background blends into the paper colour. */
+  .portrait :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: 50% 20%;
+    border-radius: var(--radius-sm);
+    filter: grayscale(1) contrast(1.06);
+    mix-blend-mode: multiply;
+  }
+
+  :global([data-theme='dark']) .portrait :global(img) {
+    filter: grayscale(1) contrast(1.05) brightness(0.86);
+    mix-blend-mode: normal;
+  }
+
+  figcaption {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.75rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .education {
+    margin-top: 2.5rem !important;
+  }
+
+  .education ul {
+    margin-top: 0.75rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .education li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-block: 0.9rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .course {
+    font-weight: 500;
+  }
+
+  .school,
+  .years {
+    color: var(--muted);
+  }
+
+  .years {
+    flex: none;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    text-align: right;
+  }
+
+  .note {
+    display: block;
+  }
+
+  @media (max-width: 64rem) {
+    .text {
+      grid-column: 1 / span 7;
+    }
+
+    .portrait {
+      grid-column: 9 / -1;
+    }
+  }
+
+  @media (max-width: 48rem) {
+    .text,
+    .portrait {
+      grid-column: 1 / -1;
+    }
+
+    .portrait {
+      grid-row: 1;
+      width: min(15rem, 70%);
+      margin-bottom: 2.5rem;
+    }
+  }
+</style>

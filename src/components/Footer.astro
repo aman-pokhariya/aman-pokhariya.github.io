@@ -1,0 +1,126 @@
+---
+import { profile } from '../data/profile';
+import Icon from './Icon.astro';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="top">
+      <div class="sign">
+        <p class="name">{profile.name}</p>
+        <p class="role">{profile.role}, {profile.location}</p>
+      </div>
+
+      <nav class="links no-print" aria-label="Footer">
+        <ul role="list">
+          <li><a href="/work">Work</a></li>
+          <li><a href="/#about">About</a></li>
+          <li><a href="/#contact">Contact</a></li>
+        </ul>
+        <ul role="list">
+          {
+            profile.socials.map((social) => (
+              <li>
+                <a class="arrow-link" href={social.href}>
+                  {social.label}
+                  <Icon name="arrow-up-right" />
+                </a>
+              </li>
+            ))
+          }
+          <li><a href={`mailto:${profile.email}`}>Email</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="bottom">
+      <p class="colophon">
+        Set in Newsreader and IBM Plex. Built with Astro, TypeScript and hand-written CSS. No cookies, no
+        trackers. <a href={profile.source}>Source on GitHub</a>.
+      </p>
+      <p class="meta">
+        <span>© {year}</span>
+        <a class="arrow-link no-print" href="#main">
+          Back to top
+          <Icon name="arrow-up" />
+        </a>
+      </p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: var(--section);
+    padding-block: 3rem 2.5rem;
+    border-top: 1px solid var(--rule);
+    font-size: var(--text-sm);
+  }
+
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+
+  .name {
+    font-family: var(--font-serif);
+    font-size: 1.375rem;
+    line-height: 1.2;
+  }
+
+  .role {
+    margin-top: 0.25rem;
+    color: var(--muted);
+  }
+
+  .links {
+    display: flex;
+    gap: clamp(2rem, 6vw, 5rem);
+  }
+
+  .links ul {
+    display: grid;
+    gap: 0.4rem;
+    align-content: start;
+  }
+
+  .links a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .links a:hover {
+    color: var(--ink);
+  }
+
+  .bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: 1rem 2rem;
+    margin-top: 3rem;
+    color: var(--muted);
+  }
+
+  .colophon {
+    max-width: 34rem;
+  }
+
+  .meta {
+    display: flex;
+    gap: 1.5rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .meta a {
+    text-decoration: none;
+  }
+</style>

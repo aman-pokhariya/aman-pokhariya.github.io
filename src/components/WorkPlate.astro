@@ -1,0 +1,195 @@
+---
+// A project's cover: a framed "plate" with crop marks, like a figure in a
+// technical document. It shows the project's line drawing, or a real
+// screenshot once the project file has a `cover` image.
+import { Image } from 'astro:assets';
+import { pad, type Work } from '../lib/work';
+import Figure from './Figure.astro';
+
+interface Props {
+  entry: Work;
+  number: number;
+  size?: 'card' | 'hero';
+  /** Hero plates on project pages animate all the time; cards only on hover. */
+  live?: boolean;
+}
+
+const { entry, number, size = 'card', live = false } = Astro.props;
+const { title, category, year, figure, layers, service, cover, coverAlt } = entry.data;
+---
+
+<div
+  class:list={['plate', `plate--${size}`, { 'is-live': live, 'has-cover': cover }]}
+  style={`view-transition-name: plate-${entry.id}`}
+>
+  <span class="mark tl" aria-hidden="true"></span>
+  <span class="mark tr" aria-hidden="true"></span>
+  <span class="mark bl" aria-hidden="true"></span>
+  <span class="mark br" aria-hidden="true"></span>
+
+  {
+    cover ? (
+      <Image
+        class="cover"
+        src={cover}
+        alt={coverAlt ?? ''}
+        widths={[480, 800, 1200, 1600]}
+        sizes={size === 'hero' ? '(min-width: 80rem) 78rem, 100vw' : '(min-width: 64rem) 40rem, 100vw'}
+        loading={size === 'hero' ? 'eager' : 'lazy'}
+      />
+    ) : (
+      <>
+        <div class="head label" aria-hidden="true">
+          <span>No. {pad(number)}</span>
+          <span>{category}</span>
+        </div>
+        <div class="art">
+          <Figure name={figure} layers={layers} service={service} id={`${entry.id}-${size}`} />
+        </div>
+        <div class="foot label" aria-hidden="true">
+          <span>{title}</span>
+          {year && <span>{year}</span>}
+        </div>
+      </>
+    )
+  }
+</div>
+
+<style>
+  .plate {
+    --plate-bg: var(--surface);
+    position: relative;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    aspect-ratio: 16 / 10;
+    padding: clamp(0.85rem, 2vw, 1.25rem);
+    overflow: hidden;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background-color: var(--plate-bg);
+    /* Faint dot grid, like engineering paper. */
+    background-image: radial-gradient(
+      circle,
+      color-mix(in oklab, var(--ink) 13%, transparent) 0.7px,
+      transparent 0.9px
+    );
+    background-size: 14px 14px;
+    background-position: center;
+    color: color-mix(in oklab, var(--ink) 78%, var(--plate-bg));
+    transition:
+      border-color 240ms var(--ease),
+      color 240ms var(--ease);
+  }
+
+  .plate--hero {
+    aspect-ratio: 16 / 8;
+  }
+
+  :global(:is(.entry:hover, .entry:focus-within)) .plate {
+    border-color: color-mix(in oklab, var(--ink) 55%, var(--rule));
+    color: var(--ink);
+  }
+
+  .head,
+  .foot {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.6875rem;
+  }
+
+  .foot span:first-child {
+    color: var(--ink);
+  }
+
+  /* The drawing fills whatever room is left between the top and bottom labels
+     and scales to fit, so it never runs into them on a small screen. */
+  .art {
+    position: relative;
+    min-height: 0;
+    margin-block: 0.5rem;
+  }
+
+  .art :global(.figure) {
+    position: absolute;
+    inset: 0;
+    width: min(100%, 30rem);
+    height: 100%;
+    margin: auto;
+  }
+
+  .plate--hero .art :global(.figure) {
+    width: min(100%, 44rem);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .art :global(.figure) {
+      transition: scale 500ms var(--ease);
+    }
+
+    :global(:is(.entry:hover, .entry:focus-within)) .art :global(.figure) {
+      scale: 1.025;
+    }
+  }
+
+  /* Crop marks in the four corners. */
+  .mark {
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    border-color: var(--subtle);
+    border-style: solid;
+    border-width: 0;
+  }
+
+  .tl {
+    top: 6px;
+    left: 6px;
+    border-top-width: 1px;
+    border-left-width: 1px;
+  }
+
+  .tr {
+    top: 6px;
+    right: 6px;
+    border-top-width: 1px;
+    border-right-width: 1px;
+  }
+
+  .bl {
+    bottom: 6px;
+    left: 6px;
+    border-bottom-width: 1px;
+    border-left-width: 1px;
+  }
+
+  .br {
+    right: 6px;
+    bottom: 6px;
+    border-right-width: 1px;
+    border-bottom-width: 1px;
+  }
+
+  .has-cover {
+    display: block;
+    padding: 0;
+  }
+
+  .cover {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .has-cover .mark {
+    display: none;
+  }
+
+  @media (max-width: 30rem) {
+    .head,
+    .foot {
+      font-size: 0.625rem;
+    }
+  }
+</style>

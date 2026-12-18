@@ -1,0 +1,475 @@
+---
+// The line drawings on project cover plates. Each one is a small technical
+// sketch of what the project is: an architecture stack, a basketball court,
+// a terminal session. They're drawn on a 320 × 200 grid with 1px lines, and
+// use the accent colour once or twice to show what matters.
+//
+// Pick one per project with `figure:` in its Markdown file.
+import type { FigureName } from '../lib/taxonomy';
+
+interface Props {
+  name: FigureName;
+  /** Labels for the "layers" drawing, top to bottom (up to 4). */
+  layers?: readonly string[];
+  /** An outside service drawn beside the second layer, like a payment provider. */
+  service?: string;
+  /** A unique id, so arrowheads in two drawings on one page don't clash. */
+  id: string;
+}
+
+const { name, layers = ['Interface', 'Server', 'Database'], service, id } = Astro.props;
+
+// "layers": boxes stacked vertically, joined by lines. With an outside
+// service, the stack moves left to make room for it.
+const boxHeight = 30;
+const boxGap = 24;
+const boxX = service ? 40 : 70;
+const boxWidth = service ? 164 : 180;
+const stackCenter = boxX + boxWidth / 2;
+const stackHeight = layers.length * boxHeight + (layers.length - 1) * boxGap;
+const stackTop = (200 - stackHeight) / 2;
+const travel = (layers.length - 1) * (boxHeight + boxGap);
+const serviceY = stackTop + Math.min(1, layers.length - 1) * (boxHeight + boxGap);
+
+const arrow = `arrow-${id}`;
+---
+
+<svg class:list={['figure', `figure--${name}`]} viewBox="0 0 320 200" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id={arrow} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1 7 4 1 7" class="line accent" />
+    </marker>
+  </defs>
+
+  {
+    name === 'layers' && (
+      <g>
+        <line
+          class="line faint"
+          x1={stackCenter}
+          x2={stackCenter}
+          y1={stackTop + boxHeight}
+          y2={stackTop + stackHeight - boxHeight}
+        />
+        <circle
+          class="packet fill-accent"
+          cx={stackCenter}
+          cy={stackTop + boxHeight + 2}
+          r="2.6"
+          style={`--travel: ${travel}px`}
+        />
+        {layers.map((label, index) => {
+          const y = stackTop + index * (boxHeight + boxGap);
+          return (
+            <g>
+              <rect class="line box" x={boxX} y={y} width={boxWidth} height={boxHeight} rx="2" />
+              {index === 0 && <rect class="fill-accent" x={boxX} y={y} width="2.5" height={boxHeight} />}
+              <text class="t" x={boxX + 14} y={y + boxHeight / 2 + 2.6}>
+                {label}
+              </text>
+              <text class="t t-muted" x={boxX + boxWidth - 12} y={y + boxHeight / 2 + 2.6} text-anchor="end">
+                {String(index + 1).padStart(2, '0')}
+              </text>
+            </g>
+          );
+        })}
+        {service && (
+          <g>
+            <path class="line accent dashed trail" d={`M${boxX + boxWidth} ${serviceY + boxHeight / 2}h32`} />
+            <rect class="line box accent" x={boxX + boxWidth + 32} y={serviceY} width="76" height={boxHeight} rx="2" />
+            <text class="t t-accent" x={boxX + boxWidth + 70} y={serviceY + boxHeight / 2 + 2.6} text-anchor="middle">
+              {service}
+            </text>
+          </g>
+        )}
+      </g>
+    )
+  }
+
+  {
+    name === 'court' && (
+      <g>
+        <rect class="line" x="40" y="36" width="240" height="128" />
+        <line class="line" x1="160" x2="160" y1="36" y2="164" />
+        <circle class="line" cx="160" cy="100" r="15" />
+        <circle class="line faint" cx="160" cy="100" r="5" />
+        {/* Paint, free-throw circles, three-point lines and baskets, both ends. */}
+        <rect class="line" x="40" y="79" width="50" height="42" />
+        <rect class="line" x="230" y="79" width="50" height="42" />
+        <path class="line" d="M90 85a15 15 0 0 1 0 30" />
+        <path class="line" d="M230 85a15 15 0 0 0 0 30" />
+        <path class="line" d="M40 43.7h39.5a62 62 0 0 1 0 112.6H40" />
+        <path class="line" d="M280 43.7h-39.5a62 62 0 0 0 0 112.6H280" />
+        <path class="line faint" d="M53.5 89.3a10.7 10.7 0 0 1 0 21.4" />
+        <path class="line faint" d="M266.5 89.3a10.7 10.7 0 0 0 0 21.4" />
+        <line class="line" x1="50" x2="50" y1="93" y2="107" />
+        <line class="line" x1="270" x2="270" y1="93" y2="107" />
+        <circle class="line" cx="53.5" cy="100" r="2.5" />
+        <circle class="line accent" cx="266.5" cy="100" r="2.5" />
+        {/* The shot: player, ball and its path to the hoop. */}
+        <path class="line accent dashed trail" d="M196 124q40-62 68-26" />
+        <circle class="line" cx="191" cy="130" r="5.5" />
+        <circle class="fill-accent" cx="196" cy="124" r="3.4" />
+        <text class="t t-muted" x="44" y="30">28 m</text>
+        <text class="t t-muted" x="286" y="102">15 m</text>
+      </g>
+    )
+  }
+
+  {
+    name === 'terminal' && (
+      <g>
+        <rect class="line box" x="48" y="30" width="224" height="140" rx="3" />
+        <line class="line faint" x1="48" x2="272" y1="46" y2="46" />
+        <circle class="line faint" cx="58" cy="38" r="2" />
+        <circle class="line faint" cx="66" cy="38" r="2" />
+        <circle class="line faint" cx="74" cy="38" r="2" />
+        <text class="t t-muted" x="160" y="40.6" text-anchor="middle">shell</text>
+        <text class="t" x="60" y="66">
+          <tspan class="t-accent">shell&gt;</tspan> echo hello
+        </text>
+        <text class="t t-muted" x="60" y="78">hello</text>
+        <text class="t" x="60" y="96">
+          <tspan class="t-accent">shell&gt;</tspan> pwd
+        </text>
+        <text class="t t-muted" x="60" y="108">/home/aman</text>
+        <text class="t" x="60" y="126">
+          <tspan class="t-accent">shell&gt;</tspan>
+        </text>
+        <rect class="cursor fill-accent" x="92" y="119.5" width="4.5" height="8" />
+      </g>
+    )
+  }
+
+  {
+    name === 'loop' && (
+      <g>
+        <rect class="line box" x="110" y="34" width="100" height="34" rx="2" />
+        <rect class="line box" x="110" y="132" width="100" height="34" rx="2" />
+        <text class="t" x="160" y="53.6" text-anchor="middle">agent</text>
+        <text class="t" x="160" y="151.6" text-anchor="middle">market env</text>
+        <path class="line accent flow" d="M210 51h38v98h-34" marker-end={`url(#${arrow})`} />
+        <path class="line flow" d="M110 149H72V51h34" marker-end={`url(#${arrow})`} />
+        <text class="t t-accent" x="254" y="103">action</text>
+        <text class="t t-muted" x="66" y="97" text-anchor="end">state</text>
+        <text class="t t-muted" x="66" y="109" text-anchor="end">reward</text>
+        <text class="t t-muted" x="160" y="104" text-anchor="middle">t → t+1</text>
+      </g>
+    )
+  }
+
+  {
+    name === 'code' && (
+      <g>
+        <rect class="line box" x="36" y="30" width="172" height="140" rx="3" />
+        <line class="line faint" x1="36" x2="208" y1="44" y2="44" />
+        <text class="t t-muted" x="46" y="40">review.jsx</text>
+        {[
+          [0, 64],
+          [1, 88],
+          [2, 54],
+          [2, 74],
+          [1, 46],
+          [1, 92],
+          [2, 60],
+          [0, 22],
+        ].map(([indent, width], line) => (
+          <g>
+            <text class="t t-muted" x="54" y={60 + line * 13} text-anchor="end">
+              {line + 1}
+            </text>
+            <rect
+              class:list={[line === 4 ? 'fill-accent' : 'fill-ink']}
+              x={64 + indent * 10}
+              y={55.5 + line * 13}
+              width={width}
+              height="3.5"
+              rx="1"
+            />
+          </g>
+        ))}
+        <path class="line accent" d="M74 113.5q2.5-3 5 0t5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0" />
+        <path class="line accent dashed" d="M124 110h98" />
+        <rect class="line box" x="222" y="92" width="80" height="44" rx="3" />
+        <text class="t t-accent" x="230" y="105">hint</text>
+        <rect class="fill-ink" x="230" y="112" width="62" height="3" rx="1" />
+        <rect class="fill-ink" x="230" y="120" width="48" height="3" rx="1" />
+      </g>
+    )
+  }
+
+  {
+    name === 'kanban' && (
+      <g>
+        {[
+          { x: 40, title: 'applied', cards: 3 },
+          { x: 123, title: 'interview', cards: 2 },
+          { x: 206, title: 'offer', cards: 1 },
+        ].map((column, columnIndex) => (
+          <g>
+            <text class="t t-muted" x={column.x} y="44">
+              {column.title}
+            </text>
+            <text class="t t-muted" x={column.x + 74} y="44" text-anchor="end">
+              {column.cards}
+            </text>
+            <line class="line faint" x1={column.x} x2={column.x + 74} y1="51" y2="51" />
+            {Array.from({ length: column.cards }, (_, card) => (
+              <g>
+                <rect
+                  class:list={['line box', { accent: columnIndex === 2 }]}
+                  x={column.x}
+                  y={58 + card * 32}
+                  width="74"
+                  height="25"
+                  rx="2"
+                />
+                <circle class="line faint" cx={column.x + 10} cy={70.5 + card * 32} r="4" />
+                <rect class="fill-ink" x={column.x + 19} y={65 + card * 32} width={40 - card * 6} height="3" rx="1" />
+                <rect class="fill-ink faint-fill" x={column.x + 19} y={73 + card * 32} width={26 + card * 4} height="3" rx="1" />
+              </g>
+            ))}
+          </g>
+        ))}
+        <rect class="line accent dashed" x="206" y="92" width="74" height="25" rx="2" />
+        <path class="line accent" d="M184 104.5h16" marker-end={`url(#${arrow})`} />
+      </g>
+    )
+  }
+
+  {
+    name === 'list' && (
+      <g>
+        <rect class="line box" x="60" y="32" width="200" height="20" rx="10" />
+        <circle class="line" cx="73" cy="42" r="3.6" />
+        <path class="line" d="m75.8 44.8 2.6 2.6" />
+        <text class="t t-muted" x="84" y="44.6">search by city</text>
+        {[
+          { x: 60, w: 22, label: 'A+' },
+          { x: 86, w: 22, label: 'B+' },
+          { x: 112, w: 22, label: 'O+', on: true },
+          { x: 138, w: 26, label: 'AB-' },
+        ].map((chip) => (
+          <g>
+            <rect class:list={['line box', { accent: chip.on }]} x={chip.x} y="60" width={chip.w} height="14" rx="7" />
+            <text class:list={['t', chip.on ? 't-accent' : 't-muted']} x={chip.x + chip.w / 2} y="69.5" text-anchor="middle">
+              {chip.label}
+            </text>
+          </g>
+        ))}
+        {[0, 1, 2].map((row) => (
+          <g>
+            <line class="line faint" x1="60" x2="260" y1={84 + row * 28} y2={84 + row * 28} />
+            <circle class="line" cx="71" cy={98 + row * 28} r="6.5" />
+            <rect class="fill-ink" x="85" y={93 + row * 28} width={58 - row * 8} height="3.5" rx="1" />
+            <rect class="fill-ink faint-fill" x="85" y={101 + row * 28} width={38 + row * 6} height="3" rx="1" />
+            <rect class="line box" x="216" y={91.5 + row * 28} width="22" height="13" rx="3" />
+            <text class="t" x="227" y={100.5 + row * 28} text-anchor="middle">
+              O+
+            </text>
+            <circle class:list={[row < 2 ? 'fill-accent' : 'line faint']} cx="251" cy={98 + row * 28} r="3" />
+          </g>
+        ))}
+      </g>
+    )
+  }
+
+  {
+    name === 'notes' && (
+      <g>
+        <rect class="line box" x="40" y="30" width="240" height="140" rx="3" />
+        <line class="line faint" x1="112" x2="112" y1="30" y2="170" />
+        {['DSA', 'Maths', 'Web Dev', 'Soft skills'].map((subject, index) => (
+          <text class:list={['t', index === 0 ? '' : 't-muted']} x="52" y={54 + index * 16}>
+            {subject}
+          </text>
+        ))}
+        <rect class="fill-accent" x="40" y="46.5" width="2.5" height="11" />
+        <rect class="fill-ink" x="126" y="46" width="88" height="5" rx="1" />
+        <rect class="fill-ink faint-fill" x="126" y="62" width="138" height="3" rx="1" />
+        <rect class="fill-ink faint-fill" x="126" y="71" width="124" height="3" rx="1" />
+        <rect class="fill-ink faint-fill" x="126" y="80" width="132" height="3" rx="1" />
+        <rect class="fill-ink faint-fill" x="126" y="89" width="84" height="3" rx="1" />
+        <rect class="line box" x="126" y="104" width="66" height="18" rx="3" />
+        <text class="t" x="134" y="115.6">notes.pdf</text>
+        <rect class="line box accent" x="198" y="104" width="62" height="18" rx="3" />
+        <text class="t t-accent" x="206" y="115.6">+ attach</text>
+      </g>
+    )
+  }
+
+  {
+    name === 'orbit' && (
+      <g>
+        <circle class="line faint dashed" cx="160" cy="100" r="66" />
+        <circle class="line box" cx="160" cy="100" r="24" />
+        <ellipse class="line faint" cx="160" cy="100" rx="24" ry="8" />
+        <ellipse class="line faint" cx="160" cy="100" rx="9" ry="24" />
+        <g class="moon">
+          <circle class="line box accent" cx="226" cy="100" r="7.5" />
+          <circle class="line faint" cx="224" cy="98" r="1.6" />
+          <circle class="line faint" cx="228.5" cy="102.5" r="1.1" />
+        </g>
+        <text class="t t-muted" x="160" y="186" text-anchor="middle">@keyframes revolution</text>
+      </g>
+    )
+  }
+
+  {
+    name === 'notification' && (
+      <g>
+        <rect class="line faint" x="40" y="30" width="240" height="140" rx="3" />
+        <line class="line faint" x1="40" x2="280" y1="44" y2="44" />
+        <rect class="line faint" x="96" y="34" width="128" height="6" rx="3" />
+        <rect class="line box" x="146" y="54" width="124" height="40" rx="4" />
+        <path class="line" d="M163 79h10m-9-1.5v-5a4 4 0 0 1 8 0v5m-5 3.5a1.4 1.4 0 0 0 2.6 0" />
+        <circle class="fill-accent" cx="173" cy="68" r="2.4" />
+        <text class="t" x="184" y="70">NotifyMe</text>
+        <rect class="fill-ink faint-fill" x="184" y="77" width="72" height="3" rx="1" />
+        <rect class="line box" x="56" y="122" width="124" height="20" rx="3" />
+        <text class="t t-muted" x="64" y="134.6">your message</text>
+        <rect class="line box accent" x="186" y="122" width="56" height="20" rx="3" />
+        <text class="t t-accent" x="214" y="134.6" text-anchor="middle">notify</text>
+      </g>
+    )
+  }
+
+  {
+    name === 'markup' && (
+      <g>
+        <rect class="line" x="60" y="26" width="200" height="150" rx="2" />
+        <text class="t t-muted" x="68" y="38">&lt;body&gt;</text>
+        <rect class="line box" x="72" y="46" width="176" height="24" rx="2" />
+        <text class="t t-muted" x="80" y="56">&lt;header&gt;</text>
+        <rect class="fill-ink" x="80" y="61" width="64" height="3.5" rx="1" />
+        <rect class="line box accent" x="72" y="78" width="176" height="62" rx="2" />
+        <text class="t t-accent" x="80" y="89">&lt;section id="about"&gt;</text>
+        <circle class="line" cx="92" cy="114" r="10" />
+        <rect class="fill-ink" x="110" y="106" width="96" height="3.5" rx="1" />
+        <rect class="fill-ink faint-fill" x="110" y="115" width="118" height="3" rx="1" />
+        <rect class="fill-ink faint-fill" x="110" y="123" width="84" height="3" rx="1" />
+        <rect class="line box" x="72" y="148" width="176" height="20" rx="2" />
+        <text class="t t-muted" x="80" y="160.6">&lt;footer&gt;</text>
+      </g>
+    )
+  }
+</svg>
+
+<style>
+  .figure {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .figure * {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .line {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1;
+  }
+
+  .box {
+    fill: var(--plate-bg, var(--surface));
+  }
+
+  .faint {
+    stroke-opacity: 0.45;
+  }
+
+  .dashed {
+    stroke-dasharray: 3 3;
+  }
+
+  .accent {
+    stroke: var(--accent);
+    stroke-opacity: 1;
+  }
+
+  .fill-accent {
+    fill: var(--accent);
+    stroke: none;
+  }
+
+  .fill-ink {
+    fill: currentColor;
+    fill-opacity: 0.55;
+    stroke: none;
+  }
+
+  .faint-fill {
+    fill-opacity: 0.28;
+  }
+
+  .t {
+    fill: currentColor;
+    stroke: none;
+    font-family: var(--font-mono);
+    font-size: 7.5px;
+    letter-spacing: 0.02em;
+  }
+
+  .t-muted {
+    fill: var(--muted);
+  }
+
+  .t-accent {
+    fill: var(--accent);
+  }
+
+  .figure--loop .flow {
+    stroke-dasharray: 4 3;
+  }
+
+  .moon {
+    transform-origin: 160px 100px;
+  }
+
+  /* Movement plays while the project is hovered, and all the time on its own
+     page. Visitors who ask their device for less motion get still drawings. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(:is(.entry:hover, .entry:focus-within, .is-live)) .packet {
+      animation: packet 2.6s var(--ease) infinite alternate;
+    }
+
+    :global(:is(.entry:hover, .entry:focus-within, .is-live)) .trail,
+    :global(:is(.entry:hover, .entry:focus-within, .is-live)) .flow {
+      animation: march 1.2s linear infinite;
+    }
+
+    :global(:is(.entry:hover, .entry:focus-within, .is-live)) .moon {
+      animation: orbit 9s linear infinite;
+    }
+
+    :global(:is(.entry:hover, .entry:focus-within, .is-live)) .cursor {
+      animation: blink 1.1s steps(1) infinite;
+    }
+  }
+
+  @keyframes packet {
+    to {
+      translate: 0 var(--travel);
+    }
+  }
+
+  @keyframes march {
+    to {
+      stroke-dashoffset: -14;
+    }
+  }
+
+  @keyframes orbit {
+    to {
+      rotate: 360deg;
+    }
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+</style>

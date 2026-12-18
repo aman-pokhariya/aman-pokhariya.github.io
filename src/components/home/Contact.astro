@@ -1,0 +1,110 @@
+---
+import { profile } from '../../data/profile';
+import CopyEmailButton from '../CopyEmailButton.astro';
+import Icon from '../Icon.astro';
+import SectionHeading from '../SectionHeading.astro';
+---
+
+<section id="contact" class="section" aria-labelledby="contact-title">
+  <div class="container">
+    <SectionHeading number="04" title="Contact" id="contact-title" />
+
+    <div class="layout">
+      <p class="invite">
+        Have a project, a role or a question? I’d like to hear about it, and email is the quickest way to reach me.
+      </p>
+
+      <div class="email-row">
+        <a class="email" href={`mailto:${profile.email}`}>{profile.email}</a>
+        <CopyEmailButton class="button" label="Copy" />
+      </div>
+
+      <ul class="elsewhere" role="list">
+        {
+          profile.socials.map((social) => (
+            <li>
+              <span class="label">{social.label}</span>
+              <a class="arrow-link" href={social.href}>
+                {social.handle}
+                <Icon name="arrow-up-right" />
+              </a>
+            </li>
+          ))
+        }
+        {
+          profile.resume && (
+            <li>
+              <span class="label">Résumé</span>
+              <a class="arrow-link" href={profile.resume}>
+                Download PDF
+                <Icon name="download" />
+              </a>
+            </li>
+          )
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .layout {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+  }
+
+  .layout > * {
+    grid-column: 3 / -1;
+  }
+
+  .invite {
+    max-width: 36rem;
+    color: var(--muted);
+    font-size: var(--text-md);
+  }
+
+  .email-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    margin-top: 2rem;
+  }
+
+  .email {
+    font-family: var(--font-serif);
+    font-size: clamp(1.625rem, 1rem + 3vw, 3.25rem);
+    font-style: italic;
+    font-weight: 380;
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+    overflow-wrap: anywhere;
+  }
+
+  .email:hover {
+    color: var(--accent);
+  }
+
+  .elsewhere {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem 3.5rem;
+    margin-top: 3rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .elsewhere li {
+    display: grid;
+    gap: 0.3rem;
+  }
+
+  @media (max-width: 64rem) {
+    .layout > * {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

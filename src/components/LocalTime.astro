@@ -1,0 +1,35 @@
+---
+// Your local time, updated every minute in the visitor's browser.
+// Before the script runs it shows a placeholder of the same width.
+interface Props {
+  timeZone: string;
+  label: string;
+}
+
+const { timeZone, label } = Astro.props;
+---
+
+<time class="local-time" data-local-time={timeZone}>
+  <span class="clock" data-clock>--:-- --</span>
+  <span class="zone">{label}</span>
+</time>
+
+<script>
+  import '../scripts/local-time';
+</script>
+
+<style>
+  .local-time {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .clock {
+    display: inline-block;
+    min-width: 7.5ch;
+  }
+
+  .zone {
+    color: var(--muted);
+  }
+</style>

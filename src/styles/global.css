@@ -1,0 +1,570 @@
+/* ==========================================================================
+   Global styles
+
+   1. Tokens: colour, type and spacing, as CSS variables
+   2. Reset
+   3. Base elements
+   4. Shared pieces: layout, labels, buttons
+   5. Long-form text (project pages)
+   6. Motion, view transitions and print
+
+   Styles that belong to one component live inside that component's file.
+   ========================================================================== */
+
+/* 1. Tokens --------------------------------------------------------------- */
+
+:root {
+  /* Light theme: warm paper and ink. Every colour used for text passes WCAG AA
+     (4.5:1) on the background it sits on. */
+  --bg: #f4f3ee;
+  --surface: #ebe9e2;
+  --raised: #fbfaf7;
+  --ink: #161513;
+  --muted: #5d5a52;
+  --subtle: #8b877d; /* decoration only: markers, icons, hairlines */
+  --rule: #d9d6cc;
+  --accent: #b93a0a; /* burnt orange */
+  --on-accent: #fbfaf7;
+  --positive: #2f7d3a;
+  --shadow: 0 1px 2px rgb(22 21 19 / 0.06), 0 12px 32px -12px rgb(22 21 19 / 0.18),
+    0 40px 80px -40px rgb(22 21 19 / 0.24);
+
+  /* The three font variables (--font-serif, --font-sans, --font-mono) come from
+     the <Font> tags in BaseLayout.astro. */
+
+  /* Type scale. The larger steps grow with the window. */
+  --text-xs: 0.75rem; /* 12px, mono labels */
+  --text-sm: 0.875rem; /* 14px */
+  --text-base: 1.0625rem; /* 17px, body */
+  --text-md: 1.1875rem; /* 19px, intros */
+  --text-lg: clamp(1.375rem, 1.2rem + 0.6vw, 1.625rem);
+  --text-xl: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+  --text-2xl: clamp(2.125rem, 1.5rem + 2.6vw, 3.5rem);
+  --text-3xl: clamp(2.5rem, 1.5rem + 4.4vw, 5.25rem);
+
+  /* Space and layout */
+  --gutter: clamp(1.25rem, 4vw, 2.5rem);
+  --max: 78rem;
+  --col-gap: clamp(1rem, 2.2vw, 2rem);
+  --section: clamp(5rem, 11vw, 9rem);
+  --header: 4rem;
+  --radius: 6px;
+  --radius-sm: 3px;
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --fast: 160ms;
+
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --bg: #121211;
+  --surface: #1b1b19;
+  --raised: #222220;
+  --ink: #ecebe5;
+  --muted: #a6a299;
+  --subtle: #6f6c65;
+  --rule: #2f2e2b;
+  --accent: #f4743b;
+  --on-accent: #121211;
+  --positive: #6cc47a;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -16px rgb(0 0 0 / 0.7),
+    0 40px 80px -40px rgb(0 0 0 / 0.8);
+
+  color-scheme: dark;
+}
+
+/* 2. Reset ---------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  hanging-punctuation: first last;
+  /* Jumping to #about lands below the sticky header, not under it. */
+  scroll-padding-top: calc(var(--header) + 1.5rem);
+}
+
+img,
+picture,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+ul[role='list'],
+ol[role='list'] {
+  list-style: none;
+  padding: 0;
+}
+
+/* 3. Base elements -------------------------------------------------------- */
+
+body {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.6;
+  font-kerning: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+main {
+  flex: 1;
+}
+
+main:focus {
+  outline: none;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+
+p,
+li,
+dd,
+figcaption,
+blockquote {
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.24em;
+  text-decoration-color: color-mix(in oklab, currentColor 32%, transparent);
+  transition:
+    color var(--fast) var(--ease),
+    text-decoration-color var(--fast) var(--ease);
+}
+
+a:hover {
+  text-decoration-color: currentColor;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+kbd {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15em;
+  min-width: 1.6em;
+  justify-content: center;
+  padding: 0.1em 0.4em;
+  border: 1px solid var(--rule);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-sm);
+  background: var(--raised);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.75em;
+  line-height: 1.4;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--rule);
+}
+
+/* 4. Shared pieces -------------------------------------------------------- */
+
+.container {
+  width: min(100% - 2 * var(--gutter), var(--max));
+  margin-inline: auto;
+}
+
+.section {
+  padding-top: var(--section);
+}
+
+/* Small uppercase monospace text: section numbers, categories, table heads. */
+.label {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.lede {
+  max-width: 40rem;
+  font-size: var(--text-md);
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.icon {
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--bg);
+  text-decoration: none;
+  translate: 0 -200%;
+}
+
+.skip-link:focus-visible {
+  translate: 0 0;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55em;
+  min-height: 2.75rem;
+  padding: 0 1.1rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color var(--fast) var(--ease),
+    border-color var(--fast) var(--ease),
+    color var(--fast) var(--ease);
+}
+
+.button:hover {
+  border-color: var(--ink);
+}
+
+.button--primary {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.button--primary:hover {
+  background: color-mix(in oklab, var(--ink) 84%, var(--bg));
+}
+
+.button .icon {
+  transition: translate var(--fast) var(--ease);
+}
+
+/* A text link with a small arrow that nudges on hover. */
+.arrow-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.arrow-link:hover {
+  color: var(--accent);
+}
+
+.arrow-link .icon {
+  transition: translate var(--fast) var(--ease);
+}
+
+.arrow-link:hover .icon--arrow-right {
+  translate: 3px 0;
+}
+
+.arrow-link:hover .icon--arrow-up-right {
+  translate: 2px -2px;
+}
+
+/* 5. Long-form text ------------------------------------------------------- */
+
+.prose {
+  font-size: 1.125rem;
+  line-height: 1.72;
+}
+
+.prose > * + * {
+  margin-top: 1.2em;
+}
+
+.prose h2 {
+  margin-top: 2.4em;
+  font-size: var(--text-xl);
+}
+
+.prose h3 {
+  margin-top: 2em;
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+
+.prose h2 + *,
+.prose h3 + * {
+  margin-top: 0.6em;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.2em;
+}
+
+.prose li + li {
+  margin-top: 0.45em;
+}
+
+.prose li::marker {
+  color: var(--subtle);
+}
+
+.prose ol > li::marker {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+}
+
+.prose strong {
+  font-weight: 600;
+}
+
+.prose a {
+  text-decoration-color: color-mix(in oklab, var(--accent) 55%, transparent);
+}
+
+.prose a:hover {
+  color: var(--accent);
+}
+
+.prose :not(pre) > code {
+  padding: 0.1em 0.35em;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+}
+
+.prose pre {
+  padding: 1.1rem 1.3rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background-color: var(--raised);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.7;
+  overflow-x: auto;
+  tab-size: 2;
+}
+
+.prose blockquote {
+  padding-left: 1.25rem;
+  border-left: 2px solid var(--accent);
+  font-family: var(--font-serif);
+  font-size: var(--text-lg);
+  font-style: italic;
+  line-height: 1.45;
+}
+
+.prose hr {
+  margin-block: 2.5em;
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.prose th,
+.prose td {
+  padding: 0.65rem 1rem 0.65rem 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+.prose th {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Code colours: Shiki writes a light and a dark colour on every token. */
+.astro-code,
+.astro-code span {
+  color: var(--shiki-light);
+}
+
+:root[data-theme='dark'] .astro-code,
+:root[data-theme='dark'] .astro-code span {
+  color: var(--shiki-dark);
+}
+
+/* 6. Motion, view transitions and print ---------------------------------- */
+
+/* Moving between pages cross-fades instead of flashing white. It's the
+   browser's own View Transitions API, so it costs no JavaScript. */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-group(*) {
+  animation-duration: 300ms;
+  animation-timing-function: var(--ease);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Hero text rises in on load, one line after another (set --i on each). */
+  .reveal {
+    animation: rise 720ms var(--ease) both;
+    animation-delay: calc(var(--i, 0) * 70ms + 40ms);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+
+/* Visitors who ask their device for less motion get a still site.
+   - Animations (the hero rising in, the moving drawings) are only switched on
+     inside a "prefers-reduced-motion: no-preference" block, next to where
+     they're defined.
+   - Pages switch without the cross-fade.
+   - Small movements that answer a click or hover (the menu lifting in, the
+     theme icon turning, arrows nudging) happen instantly; colour changes and
+     fades still ease, because they don't move anything.
+   The header line and the reading bar follow the scroll position instead of
+   moving by themselves, so they stay. */
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-property: color, background-color, border-color, text-decoration-color, opacity, box-shadow !important;
+  }
+}
+
+/* The site prints like a tidy document: no navigation, black on white, and the
+   address of every outside link written after it. */
+@media print {
+  :root,
+  :root[data-theme='dark'] {
+    --bg: #fff;
+    --surface: #fff;
+    --raised: #fff;
+    --ink: #000;
+    --muted: #333;
+    --subtle: #777;
+    --rule: #bbb;
+    --accent: #000;
+    --section: 2.5rem;
+  }
+
+  body {
+    font-size: 11pt;
+  }
+
+  .no-print,
+  dialog {
+    display: none !important;
+  }
+
+  a[href^='http']::after {
+    content: ' (' attr(href) ')';
+    font-size: 0.8em;
+    color: #555;
+    word-break: break-all;
+  }
+
+  .reveal {
+    animation: none;
+  }
+}
