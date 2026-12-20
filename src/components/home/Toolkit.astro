@@ -8,11 +8,11 @@ import SectionHeading from '../SectionHeading.astro';
     <SectionHeading number="03" title="Toolkit" id="toolkit-title" />
 
     <div class="layout">
-      <p class="intro">What I build with, grouped by where it sits in the stack.</p>
+      <p class="intro appear">What I build with, grouped by where it sits in the stack.</p>
       <dl class="groups">
         {
           toolkit.map((group) => (
-            <div class="group">
+            <div class="group appear">
               <dt class="label">{group.group}</dt>
               <dd>
                 <ul role="list">

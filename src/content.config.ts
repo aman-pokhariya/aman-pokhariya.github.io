@@ -37,6 +37,25 @@ const work = defineCollection({
       // and write `cover: ../../assets/work/name.png` plus a `coverAlt` description.
       cover: image().optional(),
       coverAlt: z.string().optional(),
+      // A short clip that plays inside the big plate on the project's page. Put the
+      // file in public/videos/. The caption says what it shows, for everyone who
+      // can't or doesn't want to watch it.
+      video: z
+        .object({
+          src: z.string().regex(/^\/videos\/.+\.mp4$/, 'Use a path like /videos/name.mp4'),
+          seconds: z.number().int().positive(),
+          caption: z.string(),
+        })
+        .optional(),
+      // Logins for a public demo, shown in a "Try it yourself" box with copy buttons.
+      // Only for accounts made to be shared: everything here is readable by anyone.
+      demo: z
+        .object({
+          accounts: z.array(z.object({ role: z.string(), email: z.email() })).min(1),
+          password: z.string(),
+          note: z.string().optional(),
+        })
+        .optional(),
     }),
 });
 

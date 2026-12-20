@@ -1,4 +1,5 @@
-# Publishes the site to GitHub Pages every time you push to the main branch.
+# Publishes the site to GitHub Pages every time you push to the main branch, and
+# once every night.
 # One-time setup: on GitHub, open the repository's Settings → Pages and set
 # "Source" to "GitHub Actions".
 name: Deploy
@@ -6,6 +7,12 @@ name: Deploy
 on:
   push:
     branches: [main]
+  # The nightly build keeps the "Lately on GitHub" list fresh. GitHub's clock is in
+  # UTC, so 19:17 is 00:47 in India. GitHub switches this off by itself when the
+  # repository has had no activity for 60 days; the Actions tab has a button to turn
+  # it on again.
+  schedule:
+    - cron: '17 19 * * *'
   workflow_dispatch: # also adds a "Run workflow" button on the Actions tab
 
 permissions:
@@ -37,6 +44,11 @@ jobs:
 
       - name: Build
         run: npm run build
+        env:
+          # Lets the build ask GitHub for the list of repositories without running
+          # into the low limit for anonymous visitors. GitHub makes this key for
+          # each run, and it only works while the run lasts.
+          GITHUB_TOKEN: ${{ github.token }}
 
       - uses: actions/upload-pages-artifact@v5
         with:

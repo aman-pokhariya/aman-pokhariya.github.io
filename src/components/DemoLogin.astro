@@ -1,0 +1,130 @@
+---
+// "Try it yourself": the shared logins of a project's public demo, each with a
+// copy button. It appears on project pages whose Markdown file has a `demo`.
+import type { Work } from '../lib/work';
+import CopyButton from './CopyButton.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  /** The project's id, like "campusswap". */
+  id: string;
+  title: string;
+  live?: string;
+  demo: NonNullable<Work['data']['demo']>;
+}
+
+const { id, title, live, demo } = Astro.props;
+
+const rows = [
+  ...demo.accounts.map(({ role, email }) => ({ label: role, value: email, what: `${role.toLowerCase()} email` })),
+  { label: 'Password', value: demo.password, what: 'password' },
+];
+---
+
+<section class="demo" aria-labelledby="demo-title">
+  <h2 id="demo-title">Try it yourself</h2>
+  <p>
+    {
+      demo.accounts.length > 1
+        ? 'Log in with either demo account. To see both sides of a deal, open the second one in a private window.'
+        : 'Log in with the demo account.'
+    }
+    {demo.note}
+  </p>
+
+  <dl>
+    {
+      rows.map(({ label, value, what }) => (
+        <div>
+          <dt class="label">{label}</dt>
+          <dd>
+            <code>{value}</code>
+            <CopyButton
+              class="copy-value no-print"
+              value={value}
+              hint={what}
+              message={`${what[0].toUpperCase()}${what.slice(1)} copied`}
+            />
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+
+  {
+    live && (
+      <a class="button button--primary no-print" href={live} data-goatcounter-click={`live-${id}`}>
+        Open {title}
+        <Icon name="arrow-up-right" />
+      </a>
+    )
+  }
+</section>
+
+<style>
+  .demo {
+    padding: clamp(1.25rem, 3vw, 1.75rem);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--raised);
+  }
+
+  h2 {
+    font-size: var(--text-lg);
+  }
+
+  p {
+    max-width: 34rem;
+    margin-top: 0.6rem;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+
+  dl {
+    margin-block: 1.25rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  dl div {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    align-items: center;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  dd {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  code {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+  }
+
+  .demo :global(.copy-value) {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    color: var(--muted);
+    font-size: var(--text-sm);
+    transition: color var(--fast) var(--ease);
+  }
+
+  .demo :global(.copy-value:hover) {
+    color: var(--ink);
+  }
+
+  @media (max-width: 30rem) {
+    dl div {
+      grid-template-columns: 1fr;
+      padding-top: 0.65rem;
+    }
+  }
+</style>

@@ -42,6 +42,12 @@ export const profile = {
   // Where this site's own code lives. Shown in the footer.
   source: 'https://github.com/aman-pokhariya/aman-pokhariya.github.io',
 
+  // Visitor counting with GoatCounter (free, no cookies, nothing personal stored).
+  // Sign up at https://www.goatcounter.com/signup and write the code you pick there,
+  // for example 'aman' if your dashboard is at aman.goatcounter.com. While it's
+  // empty, nothing is counted and the footer says "no trackers".
+  analytics: '',
+
   // The About section. The first paragraph is set larger, like an introduction.
   about: [
     "I'm a student developer who likes building things properly: not just getting them to work, but making them clear, quick and pleasant to use.",

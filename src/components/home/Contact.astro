@@ -3,23 +3,29 @@ import { profile } from '../../data/profile';
 import CopyEmailButton from '../CopyEmailButton.astro';
 import Icon from '../Icon.astro';
 import SectionHeading from '../SectionHeading.astro';
+
+interface Props {
+  number: string;
+}
+
+const { number } = Astro.props;
 ---
 
 <section id="contact" class="section" aria-labelledby="contact-title">
   <div class="container">
-    <SectionHeading number="04" title="Contact" id="contact-title" />
+    <SectionHeading number={number} title="Contact" id="contact-title" />
 
     <div class="layout">
-      <p class="invite">
+      <p class="invite appear">
         Have a project, a role or a question? I’d like to hear about it, and email is the quickest way to reach me.
       </p>
 
-      <div class="email-row">
+      <div class="email-row appear">
         <a class="email" href={`mailto:${profile.email}`}>{profile.email}</a>
         <CopyEmailButton class="button" label="Copy" />
       </div>
 
-      <ul class="elsewhere" role="list">
+      <ul class="elsewhere appear" role="list">
         {
           profile.socials.map((social) => (
             <li>
@@ -35,7 +41,7 @@ import SectionHeading from '../SectionHeading.astro';
           profile.resume && (
             <li>
               <span class="label">Résumé</span>
-              <a class="arrow-link" href={profile.resume}>
+              <a class="arrow-link" href={profile.resume} data-goatcounter-click="resume">
                 Download PDF
                 <Icon name="download" />
               </a>

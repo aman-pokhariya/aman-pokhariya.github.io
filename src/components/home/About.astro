@@ -15,12 +15,12 @@ const [first, ...rest] = profile.about.map(typeset);
 
     <div class="layout">
       <div class="text">
-        <p class="first">{first}</p>
-        {rest.map((paragraph) => <p>{paragraph}</p>)}
+        <p class="first appear">{first}</p>
+        {rest.map((paragraph) => <p class="appear">{paragraph}</p>)}
 
         {
           education.length > 0 && (
-            <div class="education">
+            <div class="education appear">
               <h3 class="label">Education</h3>
               <ul role="list">
                 {education.map((item) => (
@@ -41,6 +41,8 @@ const [first, ...rest] = profile.about.map(typeset);
         }
       </div>
 
+      {/* No "appear" here: fading an element in separates it from the page behind it,
+          and the portrait is blended into that background (see mix-blend-mode below). */}
       <figure class="portrait">
         <Picture
           src={portrait}

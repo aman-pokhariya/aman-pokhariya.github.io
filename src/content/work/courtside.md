@@ -9,6 +9,12 @@ year: 2026
 role: Solo project, design to deployment
 code: https://github.com/aman-pokhariya/courtside
 figure: court
+cover: ../../assets/work/courtside.webp
+coverAlt: A player in a dark 3D arena, seen from behind, shoots a gold basketball towards the hoop
+video:
+  src: /videos/courtside.mp4
+  seconds: 18
+  caption: "18 seconds of play: walk to the ball rack, pick up the gold ball, dribble to the spot and shoot. The basket opens the project."
 ---
 
 ## Overview

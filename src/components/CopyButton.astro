@@ -1,0 +1,56 @@
+---
+// A button that copies a piece of text (see src/scripts/copy-buttons.ts). Its
+// icon turns into a tick and the label briefly says "Copied".
+import Icon from './Icon.astro';
+
+interface Props {
+  /** The text that gets copied. */
+  value: string;
+  /** Shown at the bottom of the screen after copying. */
+  message: string;
+  label?: string;
+  /** What "Copy" copies, read out by screen readers when the label alone isn't clear. */
+  hint?: string;
+  class?: string;
+}
+
+const { value, message, label = 'Copy', hint, class: className } = Astro.props;
+---
+
+<button
+  type="button"
+  class:list={['copy', className]}
+  data-copy={value}
+  data-copy-message={message}
+  data-copied="false"
+>
+  <span class="icons" aria-hidden="true">
+    <Icon name="copy" class="when-idle" />
+    <Icon name="check" class="when-copied" />
+  </span>
+  <span data-copy-label>{label}</span>
+  {hint && <span class="visually-hidden">{hint}</span>}
+</button>
+
+<style>
+  .icons {
+    display: inline-grid;
+  }
+
+  .icons :global(.icon) {
+    grid-area: 1 / 1;
+    transition:
+      opacity 160ms var(--ease),
+      scale 220ms var(--ease);
+  }
+
+  .copy[data-copied='false'] :global(.when-copied),
+  .copy[data-copied='true'] :global(.when-idle) {
+    opacity: 0;
+    scale: 0.5;
+  }
+
+  .copy[data-copied='true'] :global(.when-copied) {
+    color: var(--positive);
+  }
+</style>

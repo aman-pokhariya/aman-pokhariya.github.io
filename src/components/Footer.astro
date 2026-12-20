@@ -37,8 +37,17 @@ const year = new Date().getFullYear();
 
     <div class="bottom">
       <p class="colophon">
-        Set in Newsreader and IBM Plex. Built with Astro, TypeScript and hand-written CSS. No cookies, no
-        trackers. <a href={profile.source}>Source on GitHub</a>.
+        Set in Newsreader and IBM Plex. Built with Astro, TypeScript and hand-written CSS.
+        {
+          profile.analytics ? (
+            <>
+              No cookies; visits are counted anonymously with <a href="https://www.goatcounter.com">GoatCounter</a>.
+            </>
+          ) : (
+            'No cookies, no trackers.'
+          )
+        }
+        <a href={profile.source}>Source on GitHub</a>.
       </p>
       <p class="meta">
         <span>© {year}</span>

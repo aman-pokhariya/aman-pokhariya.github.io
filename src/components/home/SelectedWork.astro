@@ -23,7 +23,7 @@ const featured = work.filter((entry) => entry.data.featured);
           const number = work.indexOf(entry) + 1;
           const { title, summary, category, stack, live, code } = entry.data;
           return (
-            <li class="entry">
+            <li class="entry appear">
               {/* The picture repeats the title link, so it's hidden from screen
                   readers and skipped by the Tab key. */}
               <a class="plate-link" href={workUrl(entry)} tabindex="-1" aria-hidden="true">
@@ -47,7 +47,7 @@ const featured = work.filter((entry) => entry.data.featured);
                   </li>
                   {live && (
                     <li>
-                      <a class="arrow-link" href={live}>
+                      <a class="arrow-link" href={live} data-goatcounter-click={`live-${entry.id}`}>
                         Live site<span class="visually-hidden"> of {title}</span>
                         <Icon name={isExternal(live) ? 'arrow-up-right' : 'arrow-right'} />
                       </a>
@@ -55,7 +55,7 @@ const featured = work.filter((entry) => entry.data.featured);
                   )}
                   {code && (
                     <li>
-                      <a class="arrow-link" href={code}>
+                      <a class="arrow-link" href={code} data-goatcounter-click={`source-${entry.id}`}>
                         Source<span class="visually-hidden"> code of {title}</span>
                         <Icon name="arrow-up-right" />
                       </a>

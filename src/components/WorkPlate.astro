@@ -1,10 +1,12 @@
 ---
 // A project's cover: a framed "plate" with crop marks, like a figure in a
 // technical document. It shows the project's line drawing, or a real
-// screenshot once the project file has a `cover` image.
+// screenshot once the project file has a `cover` image. On the project's own
+// page a `video` adds a play button to it.
 import { Image } from 'astro:assets';
 import { pad, type Work } from '../lib/work';
 import Figure from './Figure.astro';
+import Icon from './Icon.astro';
 
 interface Props {
   entry: Work;
@@ -16,10 +18,13 @@ interface Props {
 
 const { entry, number, size = 'card', live = false } = Astro.props;
 const { title, category, year, figure, layers, service, cover, coverAlt } = entry.data;
+const video = size === 'hero' ? entry.data.video : undefined;
+// 83 seconds -> "1:23"
+const length = video && `${Math.floor(video.seconds / 60)}:${String(video.seconds % 60).padStart(2, '0')}`;
 ---
 
 <div
-  class:list={['plate', `plate--${size}`, { 'is-live': live, 'has-cover': cover }]}
+  class:list={['plate', `plate--${size}`, { 'is-live': live, 'has-cover': cover, 'has-video': video }]}
   style={`view-transition-name: plate-${entry.id}`}
 >
   <span class="mark tl" aria-hidden="true"></span>
@@ -27,33 +32,65 @@ const { title, category, year, figure, layers, service, cover, coverAlt } = entr
   <span class="mark bl" aria-hidden="true"></span>
   <span class="mark br" aria-hidden="true"></span>
 
-  {
-    cover ? (
-      <Image
-        class="cover"
-        src={cover}
-        alt={coverAlt ?? ''}
-        widths={[480, 800, 1200, 1600]}
-        sizes={size === 'hero' ? '(min-width: 80rem) 78rem, 100vw' : '(min-width: 64rem) 40rem, 100vw'}
-        loading={size === 'hero' ? 'eager' : 'lazy'}
-      />
-    ) : (
-      <>
-        <div class="head label" aria-hidden="true">
-          <span>No. {pad(number)}</span>
-          <span>{category}</span>
-        </div>
-        <div class="art">
-          <Figure name={figure} layers={layers} service={service} id={`${entry.id}-${size}`} />
-        </div>
-        <div class="foot label" aria-hidden="true">
-          <span>{title}</span>
-          {year && <span>{year}</span>}
-        </div>
-      </>
-    )
-  }
+  <div class="head label" aria-hidden="true">
+    <span>No. {pad(number)}</span>
+    <span>{category}</span>
+  </div>
+
+  <div class="art">
+    {
+      cover ? (
+        <Image
+          class="cover"
+          src={cover}
+          alt={coverAlt ?? ''}
+          widths={[480, 800, 1200, 1600]}
+          sizes={
+            size === 'hero'
+              ? '(min-width: 64rem) 58rem, calc(100vw - 4rem)'
+              : '(min-width: 80rem) 41rem, (min-width: 48rem) 52vw, calc(100vw - 4rem)'
+          }
+          loading={size === 'hero' ? 'eager' : 'lazy'}
+        />
+      ) : (
+        <Figure name={figure} layers={layers} service={service} id={`${entry.id}-${size}`} />
+      )
+    }
+    {
+      video && (
+        // A plain link to the video file, so it also works without JavaScript.
+        // src/scripts/video.ts plays it right here instead.
+        <a
+          class="play no-print"
+          href={video.src}
+          data-video
+          data-video-label={video.caption}
+          data-goatcounter-click={`video-${entry.id}`}
+          data-astro-prefetch="false"
+        >
+          <span class="play-button">
+            <Icon name="play" />
+            Play video
+            <span class="length">{length}</span>
+          </span>
+        </a>
+      )
+    }
+  </div>
+
+  <div class="foot label" aria-hidden="true">
+    <span>{title}</span>
+    {year && <span>{year}</span>}
+  </div>
 </div>
+
+{
+  video && (
+    <script>
+      import '../scripts/video';
+    </script>
+  )
+}
 
 <style>
   .plate {
@@ -171,19 +208,93 @@ const { title, category, year, figure, layers, service, cover, coverAlt } = entr
     border-bottom-width: 1px;
   }
 
+  /* A screenshot is mounted inside the plate like a photo on a page. It sets the
+     plate's height, so it stays large enough to read on a phone. */
   .has-cover {
-    display: block;
-    padding: 0;
+    aspect-ratio: auto;
+  }
+
+  .has-cover .art {
+    width: 100%;
+    margin: 0.7rem auto;
+    overflow: hidden;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
   }
 
   .cover {
     width: 100%;
-    height: 100%;
-    object-fit: cover;
   }
 
-  .has-cover .mark {
-    display: none;
+  /* Bright screenshots are a little easier on the eyes on the dark page. */
+  :global([data-theme='dark']) .cover {
+    filter: brightness(0.92);
+  }
+
+  .plate--hero.has-cover .art {
+    max-width: 58rem;
+  }
+
+  /* With a video, the picture is cropped to the video's shape, so nothing
+     moves when it starts. */
+  .has-cover.has-video .art {
+    aspect-ratio: 16 / 9;
+  }
+
+  .has-video .cover {
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 0;
+  }
+
+  .play {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    text-decoration: none;
+  }
+
+  .play:focus-visible {
+    outline-offset: -4px;
+  }
+
+  .play-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 3rem;
+    padding: 0 1.2rem 0 1rem;
+    border-radius: var(--radius);
+    background: var(--ink);
+    color: var(--bg);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1;
+    box-shadow: var(--shadow);
+    transition:
+      background-color var(--fast) var(--ease),
+      color var(--fast) var(--ease);
+  }
+
+  .play:hover .play-button {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .length {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: 400;
+    opacity: 0.75;
+  }
+
+  /* Added by src/scripts/video.ts, on top of the picture. */
+  .art :global(video) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
   }
 
   @media (max-width: 30rem) {

@@ -1,11 +1,13 @@
 ---
 import About from '../components/home/About.astro';
 import Contact from '../components/home/Contact.astro';
+import GitHub from '../components/home/GitHub.astro';
 import Hero from '../components/home/Hero.astro';
 import SelectedWork from '../components/home/SelectedWork.astro';
 import Toolkit from '../components/home/Toolkit.astro';
 import { profile } from '../data/profile';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { getRepos } from '../lib/github';
 
 // Tells search engines who this site is about (schema.org "Person").
 const person = {
@@ -16,6 +18,10 @@ const person = {
   url: Astro.site?.href,
   sameAs: profile.socials.map((social) => social.href),
 };
+
+// Empty when GitHub couldn't be reached during the build. The section is left out then.
+const repos = await getRepos();
+const hasRepos = repos.length > 0;
 ---
 
 <BaseLayout>
@@ -24,5 +30,6 @@ const person = {
   <SelectedWork />
   <About />
   <Toolkit />
-  <Contact />
+  {hasRepos && <GitHub number="04" repos={repos} />}
+  <Contact number={hasRepos ? '05' : '04'} />
 </BaseLayout>

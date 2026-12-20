@@ -379,6 +379,12 @@ hr {
   margin-top: 0.6em;
 }
 
+/* Whatever comes first starts at the very top: the page already leaves space
+   above the text, and a heading's own margin would be added on top of it. */
+.prose > :first-child {
+  margin-top: 0;
+}
+
 .prose ul,
 .prose ol {
   padding-left: 1.2em;
@@ -441,6 +447,41 @@ hr {
 
 .prose hr {
   margin-block: 2.5em;
+}
+
+/* Screenshots. In Markdown, write the picture and put its caption in *italics* on
+   the next line. On wide screens it reaches past the text into the empty columns
+   (--bleed is set in work/[slug].astro). Two pictures on one line, like two phone
+   screens, sit side by side and stay as wide as the text. */
+.prose p:has(> img) {
+  display: grid;
+  gap: 0.75rem var(--col-gap);
+  margin-block: 2em 2.6em;
+  margin-right: calc(-1 * var(--bleed, 0px));
+}
+
+.prose p:has(> img + img) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-right: 0;
+}
+
+.prose p > img {
+  width: 100%;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+
+:root[data-theme='dark'] .prose p > img {
+  filter: brightness(0.92);
+}
+
+.prose p > img ~ em {
+  grid-column: 1 / -1;
+  max-width: 40rem;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-style: normal;
+  line-height: 1.5;
 }
 
 .prose table {
@@ -510,6 +551,27 @@ hr {
   }
 }
 
+/* Blocks marked .appear (and screenshots) fade in as they scroll into view. The
+   animation's "clock" is the block's own position in the window instead of
+   seconds: it starts when the block's top edge comes in at the bottom and is done
+   when 60% of the block (or 10rem of a tall one) is showing. So anything you can
+   see in full is always fully visible, and no JavaScript is involved. Browsers
+   that can't do this yet, and paper, simply show everything. */
+@supports (animation-timeline: view()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .appear,
+    .prose p:has(> img) {
+      /* Separate properties on purpose; see the note in Header.astro. */
+      animation-name: rise;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range-start: entry 0%;
+      animation-range-end: entry min(60%, 10rem);
+    }
+  }
+}
+
 /* Visitors who ask their device for less motion get a still site.
    - Animations (the hero rising in, the moving drawings) are only switched on
      inside a "prefers-reduced-motion: no-preference" block, next to where
@@ -518,6 +580,7 @@ hr {
    - Small movements that answer a click or hover (the menu lifting in, the
      theme icon turning, arrows nudging) happen instantly; colour changes and
      fades still ease, because they don't move anything.
+   - Blocks don't fade in on scroll; they are simply there.
    The header line and the reading bar follow the scroll position instead of
    moving by themselves, so they stay. */
 @media (prefers-reduced-motion: reduce) {

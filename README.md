@@ -4,7 +4,7 @@ The personal site of Aman Pokhariya: selected projects, a short background and c
 
 It's a static site built with [Astro](https://astro.build) and TypeScript and styled with hand-written CSS. Every page
 is plain HTML made ahead of time, so it loads fast, works without JavaScript and costs nothing to host. A few small
-scripts add the extras: the command menu, the theme switch and the copy-email button.
+scripts add the extras: the command menu, the theme switch, the copy buttons and the video player.
 
 ## Run it on your computer
 
@@ -33,7 +33,10 @@ Most changes are text, not code.
 | Education (the section stays hidden while the list is empty)    | `src/data/education.ts`          |
 | Projects                                                        | `src/content/work/*.md`          |
 | The portrait                                                    | `src/assets/aman.webp`           |
-| Favicon and the link-preview image                              | `public/`                        |
+| Project screenshots                                             | `src/assets/work/`               |
+| Project videos                                                  | `public/videos/`                 |
+| Visitor counting (off while the code is empty)                  | `analytics` in `src/data/profile.ts` |
+| Favicon and the home page's link-preview image                  | `public/`                        |
 
 Typewriter quotes in the data files are turned into real ones (`I'm` becomes `I’m`) when the site is built, so type them
 normally.
@@ -84,6 +87,36 @@ cover: ../../assets/work/weather-app.png
 coverAlt: The forecast screen, showing a week of weather for Delhi
 ```
 
+Screenshots can go into the text as well. Put the caption in `*italics*` on the next line; two pictures on one line sit
+side by side:
+
+```md
+![The search box with three matching cities](../../assets/work/weather-search.png)
+*Results appear while you type.*
+```
+
+**A video.** Put a short MP4 in `public/videos/` and add it below the cover. The big picture on the project page gets a
+play button, and nothing is downloaded until someone presses it. Keep clips to a few megabytes, because every version of
+the file stays in the repository's history.
+
+```yaml
+video:
+  src: /videos/weather-app.mp4
+  seconds: 20
+  caption: Searching for a city and opening its forecast.
+```
+
+**A demo login.** If the live site has an account made for visitors, this shows a "Try it yourself" box with copy
+buttons. Anyone can read it, so never put a real account here.
+
+```yaml
+demo:
+  accounts:
+    - { role: Visitor, email: demo@example.com }
+  password: the-demo-password
+  note: Anything else worth knowing. # optional
+```
+
 ## How it's put together
 
 ```text
@@ -91,13 +124,16 @@ src/
   content/work/       one Markdown file per project
   content.config.ts   the rules every project file has to follow
   data/               profile, toolkit and education
+  assets/             the portrait, project screenshots, and the fonts used in link previews
   components/         header, footer, command menu, cover plates and drawings
   components/home/    the sections of the home page
   layouts/            the HTML shell every page shares (meta tags, fonts, theme)
+  lib/                helpers used during the build: project list, GitHub list, quotes
   pages/              one file per address: home, /work, /work/<project>, 404, robots.txt
-  scripts/            small browser scripts: theme, command menu, copy button, clock
+  pages/og/           makes the link-preview image of each project
+  scripts/            small browser scripts: theme, command menu, copy buttons, video, clock
   styles/global.css   colours, type, spacing and shared styles
-public/               files published as they are: favicons, preview image, demos
+public/               files published as they are: favicons, preview image, videos, demos
 ```
 
 Some details worth knowing:
@@ -108,19 +144,29 @@ Some details worth knowing:
   text meets the WCAG AA contrast ratio in both.
 - **Command menu.** Press <kbd>Ctrl</kbd> <kbd>K</kbd> (<kbd>⌘</kbd> <kbd>K</kbd> on a Mac) or <kbd>/</kbd>. It's a
   native `<dialog>` built on the ARIA combobox pattern, so it works from the keyboard and with screen readers.
-- **No-JavaScript features.** The project filter on `/work` is radio buttons and CSS `:has()`. The header line and the
-  reading bar on project pages are CSS scroll-driven animations. Page changes cross-fade with the browser's View
-  Transitions.
-- **Motion.** Drawings move when you hover over a project, and the big one on each project page moves on its own.
-  Visitors who turn on reduced motion in their system settings get a still site: nothing slides, turns or moves, and
-  pages switch without the cross-fade.
+- **No-JavaScript features.** The project filter on `/work` is radio buttons and CSS `:has()`. The header line, the
+  reading bar on project pages and the way blocks fade in as you scroll are CSS scroll-driven animations. Page changes
+  cross-fade with the browser's View Transitions.
+- **Motion.** Drawings move when you hover over a project, and the big one on each project page moves on its own. Add the
+  class `appear` to anything that should fade in on scroll. Visitors who turn on reduced motion in their system settings
+  get a still site: nothing slides, turns, fades in or moves, and pages switch without the cross-fade.
+- **Link previews.** The picture shown when a project is shared on WhatsApp or LinkedIn is made during the build from the
+  project's title and its cover. Try one at `/og/campusswap.jpg`. To restyle them all, edit
+  `src/components/PreviewImage.astro`.
+- **Lately on GitHub.** The list is read from GitHub's public API while the site is built, so visitors never contact
+  GitHub themselves. If GitHub can't be reached, the section is left out and everything else is built as usual.
+- **Visitor counting.** Off by default. With a [GoatCounter](https://www.goatcounter.com) code in `profile.ts`, page
+  views and clicks on the live, source, video and résumé links are counted, without cookies. The footer's wording changes
+  with it.
 - **Printing.** Pages print cleanly, without the header, menu or footer navigation.
 
 ## Publishing
 
 ### GitHub Pages (set up already)
 
-`.github/workflows/deploy.yml` checks, builds and publishes the site every time you push to `main`.
+`.github/workflows/deploy.yml` checks, builds and publishes the site every time you push to `main`, and once every night
+to refresh the GitHub list. If nothing happens in the repository for 60 days, GitHub pauses the nightly run; you can turn
+it on again in the **Actions** tab.
 
 1. Name the repository `aman-pokhariya.github.io`, so the site lives at https://aman-pokhariya.github.io. (With any
    other name it's served from a sub-folder, and `astro.config.mjs` would need a `base` setting.)

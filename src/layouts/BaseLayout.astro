@@ -12,14 +12,22 @@ interface Props {
   /** The page's own title. The site name is added after it. Leave it out on the home page. */
   title?: string;
   description?: string;
-  /** The picture shown in link previews, a path inside public/. */
+  /** The picture shown in link previews, 1200 × 630, and what it shows. */
   image?: string;
+  imageAlt?: string;
   type?: 'website' | 'article';
   /** Keep this page out of search results (used by the 404 page). */
   noindex?: boolean;
 }
 
-const { title, description = profile.description, image = '/og.png', type = 'website', noindex = false } = Astro.props;
+const {
+  title,
+  description = profile.description,
+  image = '/og.png',
+  imageAlt = `${profile.name}, ${profile.role}`,
+  type = 'website',
+  noindex = false,
+} = Astro.props;
 
 const fullTitle = title ? `${title} · ${profile.name}` : `${profile.name} · ${profile.role}`;
 // "/work/campusswap.html" and "/work/campusswap" are the same page; link to the short one.
@@ -53,7 +61,7 @@ const imageUrl = new URL(image, Astro.site);
     <meta property="og:image" content={imageUrl} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={`${profile.name}, ${profile.role}`} />
+    <meta property="og:image:alt" content={imageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
 
     <!-- Runs before anything is drawn: picks the saved (or the device's) theme so the
@@ -77,6 +85,23 @@ const imageUrl = new URL(image, Astro.site);
     <Font cssVariable="--font-sans" preload={[{ style: 'normal' }]} />
     <Font cssVariable="--font-serif" preload={[{ style: 'normal' }]} />
     <Font cssVariable="--font-mono" />
+
+    {
+      /* Counts page views, and clicks on links marked data-goatcounter-click. It's on
+         only on the published site, and only once profile.ts has a GoatCounter code.
+         `integrity` is a fingerprint of the script: if the file were ever changed,
+         the browser would refuse to run it. */
+      import.meta.env.PROD && profile.analytics && (
+        <script
+          is:inline
+          async
+          src="https://gc.zgo.at/count.v5.js"
+          data-goatcounter={`https://${profile.analytics}.goatcounter.com/count`}
+          integrity="sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ"
+          crossorigin="anonymous"
+        />
+      )
+    }
 
     <slot name="head" />
   </head>

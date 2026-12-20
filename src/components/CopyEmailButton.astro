@@ -1,7 +1,7 @@
 ---
-// A button that copies the email address (see src/scripts/copy-buttons.ts).
+// The "Copy email" buttons on the home page.
 import { profile } from '../data/profile';
-import Icon from './Icon.astro';
+import CopyButton from './CopyButton.astro';
 
 interface Props {
   class?: string;
@@ -11,39 +11,4 @@ interface Props {
 const { class: className, label = 'Copy email' } = Astro.props;
 ---
 
-<button
-  type="button"
-  class:list={['copy-email', className]}
-  data-copy={profile.email}
-  data-copy-message="Email address copied"
-  data-copied="false"
->
-  <span class="icons" aria-hidden="true">
-    <Icon name="copy" class="when-idle" />
-    <Icon name="check" class="when-copied" />
-  </span>
-  <span data-copy-label>{label}</span>
-</button>
-
-<style>
-  .icons {
-    display: inline-grid;
-  }
-
-  .icons :global(.icon) {
-    grid-area: 1 / 1;
-    transition:
-      opacity 160ms var(--ease),
-      scale 220ms var(--ease);
-  }
-
-  .copy-email[data-copied='false'] :global(.when-copied),
-  .copy-email[data-copied='true'] :global(.when-idle) {
-    opacity: 0;
-    scale: 0.5;
-  }
-
-  .copy-email[data-copied='true'] :global(.when-copied) {
-    color: var(--positive);
-  }
-</style>
+<CopyButton value={profile.email} message="Email address copied" label={label} class={className} />

@@ -1,0 +1,161 @@
+---
+// "Lately on GitHub": the repositories with the newest work in them, read from
+// GitHub when the site is built (see src/lib/github.ts).
+import { profile } from '../../data/profile';
+import type { Repo } from '../../lib/github';
+import { getWork, workUrl } from '../../lib/work';
+import Icon from '../Icon.astro';
+import SectionHeading from '../SectionHeading.astro';
+
+interface Props {
+  number: string;
+  repos: Repo[];
+}
+
+const { number, repos } = Astro.props;
+const account = profile.socials.find((social) => social.label === 'GitHub')!;
+const work = await getWork();
+
+const same = (a: string | undefined, b: string) => a?.toLowerCase() === b.toLowerCase();
+
+const rows = repos.slice(0, 5).map((repo) => {
+  const isThisSite = same(profile.source, repo.html_url);
+  return {
+    ...repo,
+    about: isThisSite ? 'This website' : repo.description,
+    // Repositories that have a project page on this site link to it.
+    project: work.find((entry) => same(entry.data.code, repo.html_url)),
+  };
+});
+
+const day = (date: Date, month: 'short' | 'long') =>
+  new Intl.DateTimeFormat('en-GB', { day: 'numeric', month, year: 'numeric', timeZone: profile.timeZone }).format(date);
+---
+
+<section id="github" class="section" aria-labelledby="github-title">
+  <div class="container">
+    <SectionHeading number={number} title="Lately on GitHub" id="github-title">
+      <a slot="aside" class="arrow-link" href={account.href}>
+        {account.handle}
+        <Icon name="arrow-up-right" />
+      </a>
+    </SectionHeading>
+
+    <div class="layout">
+      <ol class="rows" role="list">
+        {
+          rows.map((repo) => (
+            <li class="row appear">
+              <p class="date">
+                <span class="visually-hidden">Last updated </span>
+                <time datetime={repo.pushed_at.toISOString()}>{day(repo.pushed_at, 'short')}</time>
+              </p>
+              <div class="repo">
+                <a class="name" href={repo.html_url}>
+                  {repo.name}
+                </a>
+                {repo.about && <p class="about">{repo.about}</p>}
+              </div>
+              <p class="language">{repo.language}</p>
+              <p class="project">
+                {repo.project && (
+                  <a class="arrow-link" href={workUrl(repo.project)}>
+                    Case study<span class="visually-hidden">: {repo.project.data.title}</span>
+                    <Icon name="arrow-right" />
+                  </a>
+                )}
+              </p>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="note">
+        Read from GitHub on {day(new Date(), 'long')}, when this page was last built. The dates show the latest push.
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .layout {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+  }
+
+  .layout > * {
+    grid-column: 3 / -1;
+  }
+
+  .rows {
+    border-top: 1px solid var(--rule);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 8rem minmax(0, 1fr) 7rem 6.5rem;
+    column-gap: var(--col-gap);
+    align-items: baseline;
+    padding-block: 1.05rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .date,
+  .language,
+  .project {
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+
+  .date,
+  .language {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+  }
+
+  .repo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.15rem 1rem;
+  }
+
+  .name {
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    overflow-wrap: anywhere;
+  }
+
+  .about {
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+
+  .project {
+    justify-self: end;
+  }
+
+  .note {
+    margin-top: 1.1rem;
+    color: var(--muted);
+    font-size: var(--text-sm);
+  }
+
+  @media (max-width: 64rem) {
+    .layout > * {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .row {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      row-gap: 0.4rem;
+    }
+
+    .repo {
+      grid-row: 1;
+      grid-column: 1 / -1;
+    }
+  }
+</style>

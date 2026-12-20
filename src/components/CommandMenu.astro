@@ -2,6 +2,7 @@
 // The menu that opens with Ctrl+K / ⌘K or "/". Every option is written into the
 // page here at build time; src/scripts/command-menu.ts only filters and runs them.
 import { profile } from '../data/profile';
+import { getRepos } from '../lib/github';
 import { getWork, workUrl } from '../lib/work';
 import Icon, { type IconName } from './Icon.astro';
 
@@ -16,6 +17,7 @@ interface Option {
 }
 
 const work = await getWork();
+const repos = await getRepos();
 
 const groups: { label: string; options: Option[] }[] = [
   {
@@ -25,6 +27,9 @@ const groups: { label: string; options: Option[] }[] = [
       { label: 'All work', hint: `${work.length} projects`, icon: 'page', href: '/work', keywords: 'projects index' },
       { label: 'About', icon: 'page', href: '/#about', keywords: 'bio me background education' },
       { label: 'Toolkit', icon: 'page', href: '/#toolkit', keywords: 'skills stack tools languages' },
+      ...(repos.length > 0
+        ? [{ label: 'Lately on GitHub', icon: 'page' as const, href: '/#github', keywords: 'recent activity repositories code commits' }]
+        : []),
       { label: 'Contact', icon: 'page', href: '/#contact', keywords: 'email hire reach' },
     ],
   },

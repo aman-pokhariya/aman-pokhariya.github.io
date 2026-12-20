@@ -1,0 +1,96 @@
+---
+// The picture shown when a project's link is shared on WhatsApp, LinkedIn or X.
+// It's one SVG drawing, 1200 × 630, in the same style as public/og.png. The file
+// src/pages/og/[slug].jpg.ts fills it in and turns it into a JPEG.
+//
+// It never becomes part of a web page, so the CSS variables of the site don't
+// exist here: the light theme's colours are written out instead.
+import type { FigureName } from '../lib/taxonomy';
+import Figure from './Figure.astro';
+
+interface Props {
+  /** The title, already cut into lines that fit. */
+  lines: string[];
+  /** Its font size in pixels. */
+  size: number;
+  label: string;
+  footer: [left: string, right: string];
+  /** A screenshot as a data: address. Projects without one get their drawing. */
+  picture?: string;
+  figure: FigureName;
+  layers?: readonly string[];
+  service?: string;
+}
+
+const { lines, size, label, footer, picture, figure, layers, service } = Astro.props;
+
+const frame = { x: 556, y: 72, width: 560, height: 350 };
+const lineHeight = size * 0.98;
+const lastLine = frame.y + frame.height - 10;
+---
+
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <style is:inline>
+    .mono { font-family: 'IBM Plex Mono'; font-size: 19px; letter-spacing: 1.2px; fill: #5d5a52; }
+    .title { font-family: 'Newsreader 72pt'; fill: #161513; }
+    /* The same line styles as in Figure.astro. */
+    .line { fill: none; stroke: currentColor; stroke-width: 1; }
+    .box { fill: #ebe9e2; }
+    .faint { stroke-opacity: 0.45; }
+    .dashed { stroke-dasharray: 3 3; }
+    .flow { stroke-dasharray: 4 3; }
+    .accent { stroke: #b93a0a; stroke-opacity: 1; }
+    .fill-accent { fill: #b93a0a; }
+    .fill-ink { fill: currentColor; fill-opacity: 0.55; }
+    .faint-fill { fill-opacity: 0.28; }
+    .t { fill: currentColor; font-family: 'IBM Plex Mono'; font-size: 7.5px; letter-spacing: 0.15px; }
+    .t-muted { fill: #5d5a52; }
+    .t-accent { fill: #b93a0a; }
+  </style>
+  <defs>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="0.9" fill="#161513" fill-opacity="0.14"></circle>
+    </pattern>
+    <clipPath id="frame"><rect {...frame} rx="6"></rect></clipPath>
+  </defs>
+
+  <rect width="1200" height="630" fill="#f4f3ee"></rect>
+  <rect width="1200" height="630" fill="url(#dots)"></rect>
+  <path d="M28.5 44V28.5H44M1156 28.5h15.5V44M28.5 586v15.5H44M1156 601.5h15.5V586" fill="none" stroke="#8b877d"></path>
+
+  <circle cx="89" cy="82" r="5" fill="#f4743b"></circle>
+  <text class="mono" x="108" y="88.5">{label}</text>
+
+  {
+    lines.map((line, index) => (
+      <text
+        class="title"
+        x="82"
+        y={lastLine - (lines.length - 1 - index) * lineHeight}
+        font-size={size}
+        letter-spacing={size * -0.025}
+      >
+        {line}
+      </text>
+    ))
+  }
+
+  {
+    picture ? (
+      <image {...frame} href={picture} clip-path="url(#frame)" />
+    ) : (
+      <g color="#45443f">
+        <rect {...frame} rx="6" fill="#ebe9e2" />
+        <rect {...frame} rx="6" fill="url(#dots)" />
+        <svg x={frame.x + 32} y={frame.y + 20} width={frame.width - 64} height={frame.height - 40}>
+          <Figure name={figure} layers={layers} service={service} id="preview" />
+        </svg>
+      </g>
+    )
+  }
+  <rect {...frame} rx="6" fill="none" stroke="#d9d6cc"></rect>
+
+  <path d="M84 516.5H1116" stroke="#d9d6cc"></path>
+  <text class="mono" x="84" y="555">{footer[0]}</text>
+  <text class="mono" x="1117" y="555" text-anchor="end">{footer[1]}</text>
+</svg>
