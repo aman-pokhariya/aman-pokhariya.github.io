@@ -1,6 +1,7 @@
 ---
 import { profile } from '../data/profile';
 import Icon from './Icon.astro';
+import NewTabLink from './NewTabLink.astro';
 
 const year = new Date().getFullYear();
 ---
@@ -23,10 +24,10 @@ const year = new Date().getFullYear();
           {
             profile.socials.map((social) => (
               <li>
-                <a class="arrow-link" href={social.href}>
+                <NewTabLink class="arrow-link" href={social.href}>
                   {social.label}
                   <Icon name="arrow-up-right" />
-                </a>
+                </NewTabLink>
               </li>
             ))
           }
@@ -41,13 +42,14 @@ const year = new Date().getFullYear();
         {
           profile.analytics ? (
             <>
-              No cookies; visits are counted anonymously with <a href="https://www.goatcounter.com">GoatCounter</a>.
+              No cookies; visits are counted anonymously with{' '}
+              <NewTabLink href="https://www.goatcounter.com">GoatCounter</NewTabLink>.
             </>
           ) : (
             'No cookies, no trackers.'
           )
         }
-        <a href={profile.source}>Source on GitHub</a>.
+        <NewTabLink href={profile.source}>Source on GitHub</NewTabLink>.
       </p>
       <p class="meta">
         <span>© {year}</span>

@@ -11,6 +11,8 @@ interface Option {
   hint?: string;
   icon: IconName;
   href?: string;
+  /** Opens in a new tab, like the same links on the pages (see NewTabLink.astro). */
+  newTab?: boolean;
   action?: 'copy' | 'toggle-theme';
   value?: string;
   keywords?: string;
@@ -48,7 +50,9 @@ const groups: { label: string; options: Option[] }[] = [
     options: [
       { label: 'Copy email address', hint: profile.email, icon: 'copy', action: 'copy', value: profile.email, keywords: 'mail contact' },
       { label: 'Switch theme', icon: 'theme', action: 'toggle-theme', keywords: 'dark light mode colour color appearance' },
-      ...(profile.resume ? [{ label: 'Download résumé', icon: 'download' as const, href: profile.resume, keywords: 'cv resume pdf' }] : []),
+      ...(profile.resume
+        ? [{ label: 'Open résumé', hint: 'PDF', icon: 'page' as const, href: profile.resume, newTab: true, keywords: 'cv resume download' }]
+        : []),
     ],
   },
   {
@@ -58,6 +62,7 @@ const groups: { label: string; options: Option[] }[] = [
       hint: social.handle,
       icon: 'arrow-up-right' as const,
       href: social.href,
+      newTab: true,
     })),
   },
 ];
@@ -99,6 +104,7 @@ const optionId = () => `cmdk-option-${count++}`;
               id={optionId()}
               aria-selected="false"
               data-href={option.href}
+              data-new-tab={option.newTab}
               data-action={option.action}
               data-value={option.value}
               data-search={[option.label, option.hint, option.keywords, group.label].filter(Boolean).join(' ')}

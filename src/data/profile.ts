@@ -26,9 +26,9 @@ export const profile = {
   focus: 'Frontend and full-stack web',
   email: 'amanpokheriya@gmail.com',
 
-  // Put your CV in public/ (for example public/resume.pdf) and write '/resume.pdf' here.
-  // While it's empty, the résumé links stay hidden.
-  resume: '',
+  // The PDF in public/. To change it, edit resume/resume.html and print it again (see
+  // the README). While this is empty (''), the résumé links stay hidden.
+  resume: '/Aman-Pokhariya-Resume.pdf',
 
   socials: [
     { label: 'GitHub', handle: '@aman-pokhariya', href: 'https://github.com/aman-pokhariya' },

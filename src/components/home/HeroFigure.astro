@@ -1,0 +1,622 @@
+---
+// The drawing beside the introduction on wide screens: one request, end to end.
+//
+// First the boxes draw themselves, in about a second. Then, every 7 seconds, a
+// dot carries a request from the browser to the API and MongoDB and back, and
+// the answer appears in the browser as cards. The line underneath says what is
+// happening at each step.
+//
+// It moves with CSS alone:
+// - Drawing a shape: every shape that draws itself has pathLength="1", so the
+//   browser treats it as 1 unit long, however long it really is. With
+//   stroke-dasharray: 1 its line becomes one dash exactly as long as the shape,
+//   and sliding that dash in (stroke-dashoffset from 1 to 0) draws the shape
+//   from its starting point. --d is when a shape starts, --t how long it takes.
+// - The parts that keep moving (the dot, the cards, the glow of the API and the
+//   database) each sit on a layer of their own: an <svg> of the same size, laid
+//   over the drawing. The loop only fades and slides whole layers, which the
+//   browser does on the graphics card without redrawing anything, so it costs
+//   almost nothing. (Moving a shape inside an <svg> would be redrawn on every
+//   frame.)
+// - Visitors who ask their device for less motion get the finished drawing,
+//   standing still. It's also what shows if CSS animations don't run at all.
+// - The few lines of JavaScript at the end pause it while it's out of sight.
+//
+// It's framed like the project covers (WorkPlate.astro): a dot grid, corner
+// marks and small labels.
+
+// Every layer has the same size and settings as the drawing under it. It's shown
+// at about 0.85 to 0.95 of its size, so lines of 1.15 come out near 1px.
+const svg = { viewBox: '0 0 526 200', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.15' };
+
+// Where the three cards of the answer sit inside the browser (their x).
+const cards = [24, 67, 110];
+
+// The API and the database appear twice: in the drawing, and on a layer above it
+// in the accent colour, which fades in when they light up.
+const apiBox = { x: 212, y: 58, width: 116, height: 72, rx: 3 };
+const dbBody = 'M386 52v86a64 12 0 0 0 128 0V52';
+const dbTop = { cx: 450, cy: 52, rx: 64, ry: 12 };
+const dbRings = ['M386 81a64 12 0 0 0 128 0', 'M386 110a64 12 0 0 0 128 0'];
+---
+
+<div
+  class="plate"
+  role="img"
+  aria-label="A drawing of one request: the browser asks an Express API for listings, the API checks who is asking, MongoDB finds them, and the answer comes back to the browser, where React shows it as cards."
+  data-hero-figure
+>
+  <span class="mark tl"></span>
+  <span class="mark tr"></span>
+  <span class="mark bl"></span>
+  <span class="mark br"></span>
+
+  <p class="head label">
+    <span>Fig. 01</span>
+    <span>One request, end to end</span>
+  </p>
+
+  <div class="stage">
+    <!-- The drawing. It draws itself once, then stays still. -->
+    <svg class="art" {...svg}>
+      <!-- The browser, with three empty places waiting for the answer -->
+      <rect class="box draw" x="12" y="14" width="150" height="152" rx="3" pathLength="1" style="--d: 0.3s; --t: 0.5s"
+      ></rect>
+      <line class="draw faint" x1="12" y1="30" x2="162" y2="30" pathLength="1" style="--d: 0.45s"></line>
+      {
+        [21, 29, 37].map((cx, i) => (
+          <circle
+            class="draw faint"
+            cx={cx}
+            cy="22"
+            r="2"
+            pathLength="1"
+            style={`--d: ${(0.52 + i * 0.04).toFixed(2)}s; --t: 0.15s`}
+          />
+        ))
+      }
+      <line class="draw title" x1="24" y1="46" x2="110" y2="46" pathLength="1" style="--d: 0.55s"></line>
+      <line class="draw faint" x1="24" y1="57" x2="88" y2="57" pathLength="1" style="--d: 0.62s"></line>
+      {
+        cards.map((x, i) => (
+          <rect class="slot fade" x={x} y="70" width="38" height="84" rx="2" style={`--d: ${(0.72 + i * 0.04).toFixed(2)}s`} />
+        ))
+      }
+      <text class="t fade" x="12" y="190" style="--d: 0.75s">Browser · React</text>
+
+      <!-- The wires: requests go along the top, answers come back underneath -->
+      <g class="wire">
+        <line class="draw" x1="162" y1="82" x2="210" y2="82" pathLength="1" style="--d: 0.62s"></line>
+        <path class="fade" d="M205 78l5 4-5 4" style="--d: 0.82s"></path>
+        <line class="draw" x1="328" y1="82" x2="384" y2="82" pathLength="1" style="--d: 0.85s"></line>
+        <path class="fade" d="M379 78l5 4-5 4" style="--d: 1.05s"></path>
+        <line class="fade dashed" x1="384" y1="106" x2="332" y2="106" style="--d: 1.2s"></line>
+        <path class="fade" d="M335 102l-5 4 5 4" style="--d: 1.2s"></path>
+        <line class="fade dashed" x1="210" y1="106" x2="166" y2="106" style="--d: 1.25s"></line>
+        <path class="fade" d="M169 102l-5 4 5 4" style="--d: 1.25s"></path>
+      </g>
+
+      <!-- The API -->
+      <rect class="box draw" {...apiBox} pathLength="1" style="--d: 0.68s; --t: 0.45s"></rect>
+      <text class="t strong fade" x="270" y="90" text-anchor="middle" style="--d: 0.95s">API</text>
+      <text class="t fade" x="270" y="107" text-anchor="middle" style="--d: 1s">Node · Express</text>
+
+      <!-- The database: the body first, then the top that covers it -->
+      <path class="box draw" d={dbBody} pathLength="1" style="--d: 0.95s; --t: 0.45s"></path>
+      <ellipse class="box draw" {...dbTop} pathLength="1" style="--d: 0.9s; --t: 0.4s"></ellipse>
+      {dbRings.map((d, i) => <path class="draw faint" d={d} pathLength="1" style={`--d: ${1.1 + i * 0.06}s`} />)}
+      <text class="t strong fade" x="450" y="110" text-anchor="middle" style="--d: 1.2s">MongoDB</text>
+    </svg>
+
+    <!-- The moving parts, each on a layer of its own over the same spot -->
+    <svg class="layer glow glow-api" {...svg}>
+      <rect class="box" {...apiBox}></rect>
+      <text class="t strong" x="270" y="90" text-anchor="middle">API</text>
+      <text class="t" x="270" y="107" text-anchor="middle">Node · Express</text>
+    </svg>
+
+    <svg class="layer glow glow-db" {...svg}>
+      <path class="box" d={dbBody}></path>
+      <ellipse class="box" {...dbTop}></ellipse>
+      {dbRings.map((d) => <path class="faint" d={d} />)}
+      <text class="t strong" x="450" y="110" text-anchor="middle">MongoDB</text>
+    </svg>
+
+    {
+      cards.map((x, i) => (
+        <svg class="layer card" style={`--n: ${i}`} {...svg}>
+          <rect class="box" x={x} y="70" width="38" height="84" rx="2" />
+          <rect class="photo" x={x + 4} y="74" width="30" height="36" rx="1" />
+          <rect class="ink" x={x + 4} y="117" width={26 - i * 4} height="3" rx="1" />
+          <rect class="ink pale" x={x + 4} y="125" width="16" height="3" rx="1" />
+        </svg>
+      ))
+    }
+
+    <!-- The request on its way, and later the answer -->
+    <svg class="layer dot" {...svg}>
+      <circle cx="162" cy="82" r="4.5"></circle>
+    </svg>
+  </div>
+
+  <p class="foot">
+    <span class="say say-1">→ GET /api/listings</span>
+    <span class="say say-2">The API checks who is asking</span>
+    <span class="say say-3">MongoDB finds the listings</span>
+    <span class="say say-4">← 200 OK, with the listings</span>
+    <span class="say say-5">React draws them as cards</span>
+    <span class="say still">Browser → API → MongoDB, back as cards</span>
+  </p>
+</div>
+
+<script>
+  // Rest while the drawing is scrolled out of sight, so it doesn't keep the
+  // computer busy for nothing. (In a hidden tab the browser stops it anyway.)
+  const plate = document.querySelector<HTMLElement>('[data-hero-figure]');
+  if (plate) {
+    new IntersectionObserver(([entry]) => {
+      plate.toggleAttribute('data-paused', !entry.isIntersecting);
+    }).observe(plate);
+  }
+</script>
+
+<style>
+  .plate {
+    --plate-bg: var(--surface);
+    position: relative;
+    display: grid;
+    gap: 0.6rem;
+    padding: 1rem 1.15rem 0.9rem;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background-color: var(--plate-bg);
+    /* Faint dot grid, like engineering paper. */
+    background-image: radial-gradient(
+      circle,
+      color-mix(in oklab, var(--ink) 13%, transparent) 0.7px,
+      transparent 0.9px
+    );
+    background-size: 14px 14px;
+    background-position: center;
+    /* The colour of the lines */
+    color: color-mix(in oklab, var(--ink) 78%, var(--plate-bg));
+  }
+
+  /* Crop marks in the four corners. */
+  .mark {
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    border: 0 solid var(--subtle);
+  }
+
+  .tl {
+    top: 6px;
+    left: 6px;
+    border-top-width: 1px;
+    border-left-width: 1px;
+  }
+
+  .tr {
+    top: 6px;
+    right: 6px;
+    border-top-width: 1px;
+    border-right-width: 1px;
+  }
+
+  .bl {
+    bottom: 6px;
+    left: 6px;
+    border-bottom-width: 1px;
+    border-left-width: 1px;
+  }
+
+  .br {
+    right: 6px;
+    bottom: 6px;
+    border-right-width: 1px;
+    border-bottom-width: 1px;
+  }
+
+  .head {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.6875rem;
+  }
+
+  /* The drawing sets the size; the layers lie exactly on top of it. */
+  .stage {
+    position: relative;
+  }
+
+  .art {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  /* The parts of the drawing */
+  .box {
+    fill: var(--raised);
+  }
+
+  .faint {
+    stroke-opacity: 0.45;
+  }
+
+  .title {
+    stroke-width: 3;
+    stroke-opacity: 0.8;
+  }
+
+  .slot {
+    stroke-opacity: 0.35;
+    stroke-dasharray: 2 3;
+  }
+
+  .photo {
+    fill: currentColor;
+    fill-opacity: 0.12;
+    stroke: none;
+  }
+
+  .ink {
+    fill: currentColor;
+    fill-opacity: 0.55;
+    stroke: none;
+  }
+
+  .pale {
+    fill-opacity: 0.28;
+  }
+
+  .wire {
+    stroke-opacity: 0.55;
+  }
+
+  .dashed {
+    stroke-dasharray: 3 3;
+  }
+
+  .t {
+    fill: var(--muted);
+    stroke: none;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.02em;
+  }
+
+  .strong {
+    fill: currentColor;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  /* The moving parts start hidden; the cards start shown, for the still drawing. */
+  .glow {
+    color: var(--accent);
+    opacity: 0;
+  }
+
+  .dot {
+    opacity: 0;
+  }
+
+  .dot circle {
+    fill: var(--accent);
+    stroke: none;
+  }
+
+  /* The caption: one line, changing with each step */
+  .foot {
+    position: relative;
+    height: 1.5em;
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+
+  .say {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    opacity: 0;
+  }
+
+  .still {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* 1. The drawing draws itself, once. */
+    .draw {
+      stroke-dasharray: 1;
+      animation: draw var(--t, 0.25s) cubic-bezier(0.5, 0, 0.3, 1) var(--d) both;
+    }
+
+    .fade {
+      animation: fade 0.35s ease var(--d) both;
+    }
+
+    /* 2. Then the request travels, every 7 seconds. In seconds: the dot goes to
+       the API (0.3-0.9), the API checks it (0.9-1.6), the dot goes on to MongoDB
+       (1.6-2.2), MongoDB looks (2.2-2.9), the answer comes back through the API
+       (2.9-4.5), and the cards show until 6.6. */
+    .plate {
+      --start: 1.5s;
+    }
+
+    .dot {
+      animation: dot 7s linear var(--start) infinite both;
+    }
+
+    .glow-api {
+      animation: glow-api 7s linear var(--start) infinite both;
+    }
+
+    .glow-db {
+      animation: glow-db 7s linear var(--start) infinite both;
+    }
+
+    .card {
+      animation: card 7s var(--ease) calc(var(--start) + var(--n) * 0.12s) infinite both;
+    }
+
+    .say {
+      animation: 7s linear var(--start) infinite both;
+    }
+
+    .say-1 {
+      animation-name: say-1;
+    }
+
+    .say-2 {
+      animation-name: say-2;
+    }
+
+    .say-3 {
+      animation-name: say-3;
+    }
+
+    .say-4 {
+      animation-name: say-4;
+    }
+
+    .say-5 {
+      animation-name: say-5;
+    }
+
+    .still {
+      display: none;
+    }
+
+    /* Out of sight, everything rests where it is (see the script above). */
+    .plate[data-paused] * {
+      animation-play-state: paused;
+    }
+  }
+
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+      fill-opacity: 0;
+    }
+    60% {
+      fill-opacity: 0;
+    }
+    to {
+      stroke-dashoffset: 0;
+      fill-opacity: 1;
+    }
+  }
+
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* The dot's layer slides over the drawing. A layer is as big as the drawing
+     (526 x 200 units), so moving it 50 units right is calc(50 / 526 * 100%).
+     The dot moves only while it's visible, and jumps to the start of the next
+     wire while it's hidden inside the API or the database. */
+  @keyframes dot {
+    0%,
+    4% {
+      opacity: 0;
+      transform: translate(0, 0);
+    }
+    4.5%,
+    12.5% {
+      opacity: 1;
+    }
+    13% {
+      opacity: 0;
+      transform: translate(calc(50 / 526 * 100%), 0);
+    }
+    22.9% {
+      opacity: 0;
+      transform: translate(calc(50 / 526 * 100%), 0);
+    }
+    23% {
+      opacity: 0;
+      transform: translate(calc(166 / 526 * 100%), 0);
+    }
+    23.5%,
+    30.5% {
+      opacity: 1;
+    }
+    31% {
+      opacity: 0;
+      transform: translate(calc(224 / 526 * 100%), 0);
+    }
+    40.9% {
+      opacity: 0;
+      transform: translate(calc(224 / 526 * 100%), 0);
+    }
+    41% {
+      opacity: 0;
+      transform: translate(calc(224 / 526 * 100%), calc(24 / 200 * 100%));
+    }
+    41.5%,
+    49.5% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0;
+      transform: translate(calc(166 / 526 * 100%), calc(24 / 200 * 100%));
+    }
+    55.9% {
+      opacity: 0;
+      transform: translate(calc(166 / 526 * 100%), calc(24 / 200 * 100%));
+    }
+    56% {
+      opacity: 0;
+      transform: translate(calc(50 / 526 * 100%), calc(24 / 200 * 100%));
+    }
+    56.5%,
+    63.5% {
+      opacity: 1;
+    }
+    64%,
+    100% {
+      opacity: 0;
+      transform: translate(0, calc(24 / 200 * 100%));
+    }
+  }
+
+  @keyframes glow-api {
+    0%,
+    12%,
+    24%,
+    49%,
+    57%,
+    100% {
+      opacity: 0;
+    }
+    14%,
+    22%,
+    51%,
+    55% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes glow-db {
+    0%,
+    30%,
+    42%,
+    100% {
+      opacity: 0;
+    }
+    32%,
+    40% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes card {
+    0%,
+    64% {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    70%,
+    94% {
+      opacity: 1;
+      transform: none;
+    }
+    99%,
+    100% {
+      opacity: 0;
+      transform: none;
+    }
+  }
+
+  @keyframes say-1 {
+    0%,
+    3% {
+      opacity: 0;
+    }
+    4%,
+    12% {
+      opacity: 1;
+    }
+    13.5%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes say-2 {
+    0%,
+    13.5% {
+      opacity: 0;
+    }
+    14.5%,
+    22% {
+      opacity: 1;
+    }
+    23%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes say-3 {
+    0%,
+    23% {
+      opacity: 0;
+    }
+    24%,
+    40% {
+      opacity: 1;
+    }
+    41%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes say-4 {
+    0%,
+    41% {
+      opacity: 0;
+    }
+    42%,
+    63% {
+      opacity: 1;
+    }
+    64%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes say-5 {
+    0%,
+    64% {
+      opacity: 0;
+    }
+    65%,
+    95% {
+      opacity: 1;
+    }
+    96.5%,
+    100% {
+      opacity: 0;
+    }
+  }
+</style>

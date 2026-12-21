@@ -271,7 +271,10 @@ const length = video && `${Math.floor(video.seconds / 60)}:${String(video.second
     font-size: 0.9375rem;
     font-weight: 500;
     line-height: 1;
-    box-shadow: var(--shadow);
+    /* The ring keeps the button visible on pictures as dark (or light) as itself. */
+    box-shadow:
+      0 0 0 1.5px color-mix(in oklab, var(--bg) 70%, transparent),
+      var(--shadow);
     transition:
       background-color var(--fast) var(--ease),
       color var(--fast) var(--ease);

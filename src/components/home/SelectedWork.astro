@@ -1,6 +1,7 @@
 ---
-import { getWork, isExternal, pad, workUrl } from '../../lib/work';
+import { getWork, pad, workUrl } from '../../lib/work';
 import Icon from '../Icon.astro';
+import NewTabLink from '../NewTabLink.astro';
 import SectionHeading from '../SectionHeading.astro';
 import WorkPlate from '../WorkPlate.astro';
 
@@ -47,18 +48,18 @@ const featured = work.filter((entry) => entry.data.featured);
                   </li>
                   {live && (
                     <li>
-                      <a class="arrow-link" href={live} data-goatcounter-click={`live-${entry.id}`}>
+                      <NewTabLink class="arrow-link" href={live} data-goatcounter-click={`live-${entry.id}`}>
                         Live site<span class="visually-hidden"> of {title}</span>
-                        <Icon name={isExternal(live) ? 'arrow-up-right' : 'arrow-right'} />
-                      </a>
+                        <Icon name="arrow-up-right" />
+                      </NewTabLink>
                     </li>
                   )}
                   {code && (
                     <li>
-                      <a class="arrow-link" href={code} data-goatcounter-click={`source-${entry.id}`}>
+                      <NewTabLink class="arrow-link" href={code} data-goatcounter-click={`source-${entry.id}`}>
                         Source<span class="visually-hidden"> code of {title}</span>
                         <Icon name="arrow-up-right" />
-                      </a>
+                      </NewTabLink>
                     </li>
                   )}
                 </ul>

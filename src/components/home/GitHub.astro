@@ -1,11 +1,14 @@
 ---
-// "Lately on GitHub": the repositories with the newest work in them, read from
-// GitHub when the site is built (see src/lib/github.ts).
+// "Lately on GitHub": a year of work as a calendar, and the repositories with the
+// newest work in them. Both are read from GitHub when the site is built (see
+// src/lib/github.ts).
 import { profile } from '../../data/profile';
-import type { Repo } from '../../lib/github';
+import { getCalendar, type Repo } from '../../lib/github';
 import { getWork, workUrl } from '../../lib/work';
 import Icon from '../Icon.astro';
+import NewTabLink from '../NewTabLink.astro';
 import SectionHeading from '../SectionHeading.astro';
+import ContributionCalendar from './ContributionCalendar.astro';
 
 interface Props {
   number: string;
@@ -15,6 +18,7 @@ interface Props {
 const { number, repos } = Astro.props;
 const account = profile.socials.find((social) => social.label === 'GitHub')!;
 const work = await getWork();
+const days = await getCalendar();
 
 const same = (a: string | undefined, b: string) => a?.toLowerCase() === b.toLowerCase();
 
@@ -35,13 +39,20 @@ const day = (date: Date, month: 'short' | 'long') =>
 <section id="github" class="section" aria-labelledby="github-title">
   <div class="container">
     <SectionHeading number={number} title="Lately on GitHub" id="github-title">
-      <a slot="aside" class="arrow-link" href={account.href}>
+      <NewTabLink slot="aside" class="arrow-link" href={account.href}>
         {account.handle}
         <Icon name="arrow-up-right" />
-      </a>
+      </NewTabLink>
     </SectionHeading>
 
     <div class="layout">
+      {
+        days && (
+          <div class="year">
+            <ContributionCalendar days={days} />
+          </div>
+        )
+      }
       <ol class="rows" role="list">
         {
           rows.map((repo) => (
@@ -51,9 +62,9 @@ const day = (date: Date, month: 'short' | 'long') =>
                 <time datetime={repo.pushed_at.toISOString()}>{day(repo.pushed_at, 'short')}</time>
               </p>
               <div class="repo">
-                <a class="name" href={repo.html_url}>
+                <NewTabLink class="name" href={repo.html_url}>
                   {repo.name}
-                </a>
+                </NewTabLink>
                 {repo.about && <p class="about">{repo.about}</p>}
               </div>
               <p class="language">{repo.language}</p>
@@ -85,6 +96,10 @@ const day = (date: Date, month: 'short' | 'long') =>
 
   .layout > * {
     grid-column: 3 / -1;
+  }
+
+  .year {
+    margin-bottom: clamp(2rem, 4vw, 3rem);
   }
 
   .rows {

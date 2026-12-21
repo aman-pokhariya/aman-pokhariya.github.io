@@ -7,6 +7,12 @@ order: 4
 featured: true
 code: https://github.com/aman-pokhariya/java_unix_shell
 figure: terminal
+cover: ../../assets/work/java-unix-shell.webp
+coverAlt: A terminal window running the shell. It checks the types of cd and sort, then pipes a score list through sort and head
+video:
+  src: /videos/java-unix-shell.mp4
+  seconds: 19
+  caption: "19 seconds of the real shell: quotes, built-ins, a pipe through three programs, output sent to a file, and a job that runs in the background."
 ---
 
 ## Overview

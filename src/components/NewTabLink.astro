@@ -1,0 +1,19 @@
+---
+// A link that opens in a new tab, so this site stays open behind it. Use it for
+// other websites, the résumé and the demos in public/demos/. The pages of this
+// site, project pages included, open in the same tab with an ordinary <a>, so
+// the Back button and the cross-fade between pages work.
+//
+//   <NewTabLink class="arrow-link" href="https://github.com">GitHub</NewTabLink>
+//
+// target="_blank" opens the tab. rel="noopener" keeps the page that opens from
+// reaching back into this one. Screen readers add "(opens in a new tab)", because
+// the Back button doesn't lead back here from there.
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'a'>;
+---
+
+<a target="_blank" rel="noopener" {...Astro.props}
+  ><slot /><span class="visually-hidden"> (opens in a new tab)</span></a
+>

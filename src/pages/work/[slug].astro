@@ -3,10 +3,11 @@
 import { render } from 'astro:content';
 import DemoLogin from '../../components/DemoLogin.astro';
 import Icon from '../../components/Icon.astro';
+import NewTabLink from '../../components/NewTabLink.astro';
 import WorkPlate from '../../components/WorkPlate.astro';
 import { profile } from '../../data/profile';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getWork, isExternal, pad, workUrl, type Work } from '../../lib/work';
+import { getWork, pad, workUrl, type Work } from '../../lib/work';
 
 export async function getStaticPaths() {
   const work = await getWork();
@@ -86,16 +87,16 @@ const sections = headings.filter((heading) => heading.depth === 2);
               <dt class="label">Links</dt>
               <dd class="links">
                 {live && (
-                  <a class="arrow-link" href={live} data-goatcounter-click={`live-${entry.id}`}>
+                  <NewTabLink class="arrow-link" href={live} data-goatcounter-click={`live-${entry.id}`}>
                     Live site
-                    <Icon name={isExternal(live) ? 'arrow-up-right' : 'arrow-right'} />
-                  </a>
+                    <Icon name="arrow-up-right" />
+                  </NewTabLink>
                 )}
                 {code && (
-                  <a class="arrow-link" href={code} data-goatcounter-click={`source-${entry.id}`}>
+                  <NewTabLink class="arrow-link" href={code} data-goatcounter-click={`source-${entry.id}`}>
                     Source code
                     <Icon name="arrow-up-right" />
-                  </a>
+                  </NewTabLink>
                 )}
               </dd>
             </div>

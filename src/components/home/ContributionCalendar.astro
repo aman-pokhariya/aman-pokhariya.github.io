@@ -1,0 +1,212 @@
+---
+// The calendar of green squares: one column per week, one square per day, the
+// busiest days in the darkest green. The numbers come from src/lib/github.ts.
+import type { Day } from '../../lib/github';
+
+interface Props {
+  /** Every day of the last year, oldest first. */
+  days: Day[];
+}
+
+const { days } = Astro.props;
+
+// Days are plain dates like "2026-12-20", so they're read and written in UTC:
+// no time zone can turn them into the day before.
+const write = (day: Day, options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat('en-GB', { ...options, timeZone: 'UTC' }).format(new Date(day.date));
+const fullDate = (day: Day) => write(day, { day: 'numeric', month: 'long', year: 'numeric' });
+const contributions = (count: number) => `${count} contribution${count === 1 ? '' : 's'}`;
+
+const total = days.reduce((sum, day) => sum + day.count, 0);
+const active = days.filter((day) => day.count > 0);
+const busiest = active.toSorted((a, b) => b.count - a.count)[0];
+
+// Sunday is the top row. The first week may start later in the column.
+const firstRow = new Date(days[0].date).getUTCDay();
+const columnOf = (index: number) => Math.floor((firstRow + index) / 7) + 1;
+const columns = columnOf(days.length - 1);
+
+// Each month's name stands above the week with its first day in it. Right at the
+// end there's no room for one.
+const months = days
+  .map((day, index) => ({ day, column: columnOf(index) }))
+  .filter(({ day, column }) => day.date.endsWith('-01') && column < columns - 1);
+
+// About 370 squares, so they're written as short HTML by hand. Hovering over a
+// green one shows its date.
+const squares = days
+  .map((day) =>
+    day.level === 0 ? '<i></i>' : `<i class="l${day.level}" title="${contributions(day.count)} on ${fullDate(day)}"></i>`,
+  )
+  .join('');
+
+const description = [
+  `Calendar of the last year: ${contributions(total)} on ${active.length} days.`,
+  busiest && `The busiest day was ${fullDate(busiest)}, with ${busiest.count}.`,
+];
+---
+
+<figure class="calendar appear">
+  <figcaption>
+    <p>{contributions(total)} in the last year</p>
+    <p class="legend" aria-hidden="true">
+      Less <i></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> More
+    </p>
+  </figcaption>
+
+  <div class="frame" role="img" aria-label={description.filter(Boolean).join(' ')}>
+    <div class="weekdays" aria-hidden="true"><span>Mon</span><span>Wed</span><span>Fri</span></div>
+    <div class="window" aria-hidden="true">
+      <div class="year" style={`--columns: ${columns}; --first-row: ${firstRow + 1}`}>
+        <div class="months">
+          {months.map(({ day, column }) => <span style={`grid-column: ${column}`}>{write(day, { month: 'short' })}</span>)}
+        </div>
+        <div class="squares" set:html={squares} />
+      </div>
+    </div>
+  </div>
+</figure>
+
+<style>
+  .calendar {
+    container-type: inline-size;
+    --gap: 3px;
+    --none: color-mix(in oklab, var(--ink) 8%, var(--bg));
+    --green-1: #a3d69d;
+    --green-2: #66bb6a;
+    --green-3: #35934a;
+    --green-4: #1b6331;
+  }
+
+  :global([data-theme='dark']) .calendar {
+    --green-1: #1d4d2b;
+    --green-2: #2c7c40;
+    --green-3: #4cb061;
+    --green-4: #8ee69c;
+  }
+
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem 1.5rem;
+    margin-bottom: 1.1rem;
+  }
+
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: var(--gap);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+  }
+
+  .legend i:first-of-type {
+    margin-left: 0.4rem;
+  }
+
+  .legend i:last-of-type {
+    margin-right: 0.4rem;
+  }
+
+  /* As large as fits, between 9 and 15 pixels, so a whole year usually fits. */
+  .frame {
+    --size: clamp(9px, calc((100cqi - 2.5rem) / 53 - var(--gap)), 15px);
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: var(--size);
+  }
+
+  .weekdays {
+    display: grid;
+    grid-template-rows: repeat(7, var(--size));
+    gap: var(--gap);
+    margin-top: 1.4rem;
+  }
+
+  .weekdays span:nth-child(1) {
+    grid-row: 2;
+  }
+
+  .weekdays span:nth-child(2) {
+    grid-row: 4;
+  }
+
+  .weekdays span:nth-child(3) {
+    grid-row: 6;
+  }
+
+  /* On a phone a year is wider than the screen. The newest weeks stay in view on
+     the right, and the older ones fade out on the left. */
+  .window {
+    display: flex;
+    justify-content: flex-end;
+    overflow: hidden;
+  }
+
+  @container (max-width: 42rem) {
+    .window {
+      mask-image: linear-gradient(to right, transparent, #000 3rem);
+    }
+  }
+
+  @container (min-width: 42rem) {
+    .window {
+      justify-content: flex-start;
+    }
+  }
+
+  .months {
+    display: grid;
+    grid-template-columns: repeat(var(--columns), var(--size));
+    gap: var(--gap);
+    height: 1.4rem;
+    line-height: 1rem;
+    white-space: nowrap;
+  }
+
+  .squares {
+    display: grid;
+    grid-template-rows: repeat(7, var(--size));
+    grid-auto-columns: var(--size);
+    grid-auto-flow: column;
+    gap: var(--gap);
+  }
+
+  .squares :global(i:first-child) {
+    grid-row-start: var(--first-row);
+  }
+
+  /* Days with nothing in them are grey. The classes below set the greens. */
+  .squares :global(i),
+  .legend i {
+    border-radius: 2px;
+    background: var(--fill, var(--none));
+  }
+
+  .legend i {
+    width: 11px;
+    height: 11px;
+  }
+
+  .calendar :global(.l1) {
+    --fill: var(--green-1);
+  }
+
+  .calendar :global(.l2) {
+    --fill: var(--green-2);
+  }
+
+  .calendar :global(.l3) {
+    --fill: var(--green-3);
+  }
+
+  .calendar :global(.l4) {
+    --fill: var(--green-4);
+  }
+</style>

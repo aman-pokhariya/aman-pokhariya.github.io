@@ -1,12 +1,6 @@
-// Your studies. While this list is empty, the Education block in the About
-// section stays hidden. Add an entry like the example below and it appears.
-//
-// {
-//   course: 'B.Tech in Computer Science and Engineering',
-//   school: 'Your college or university',
-//   years: '2023 – 2027',
-//   note: 'CGPA 8.4',          // optional
-// },
+// Your studies, shown in the About section in this order. While the list is
+// empty, the Education block stays hidden. Keep it the same as in
+// resume/resume.html.
 
 export interface Education {
   course: string;
@@ -15,4 +9,16 @@ export interface Education {
   note?: string;
 }
 
-export const education: Education[] = [];
+export const education: Education[] = [
+  {
+    course: '4-year undergraduate programme in Computer Science',
+    school: 'Scaler School of Technology, Bengaluru',
+    years: '2025 – 2029',
+  },
+  {
+    course: 'BS in Data Science and Applications',
+    school: 'Indian Institute of Technology Madras, online',
+    years: 'In progress',
+    note: 'Diploma level', // optional second line
+  },
+];

@@ -85,8 +85,13 @@ function setup(dialog: HTMLDialogElement) {
     returnFocus = null;
   });
 
-  function go(href: string) {
+  function go(href: string, newTab: boolean) {
     const url = new URL(href, window.location.href);
+    if (newTab) {
+      close();
+      window.open(url, '_blank', 'noopener');
+      return;
+    }
     const samePage = url.origin === window.location.origin && url.pathname === window.location.pathname;
     if (samePage && url.hash) {
       // Don't send focus back to the Menu button: let it follow the jump.
@@ -100,9 +105,9 @@ function setup(dialog: HTMLDialogElement) {
   }
 
   async function choose(option: HTMLElement) {
-    const { action, href, value } = option.dataset;
+    const { action, href, newTab, value } = option.dataset;
     if (href) {
-      go(href);
+      go(href, newTab === 'true');
       return;
     }
     close();

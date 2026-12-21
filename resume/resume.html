@@ -1,0 +1,312 @@
+<!doctype html>
+<!--
+  The résumé. To change it:
+    1. Edit the text in the <body> below and save.
+    2. Open this file in Edge or Chrome and press Ctrl+P.
+    3. Choose "Save as PDF" and check that it's still one page.
+    4. Save it over public/Aman-Pokhariya-Resume.pdf, the copy the website links to.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Aman Pokhariya – Résumé</title>
+    <meta name="author" content="Aman Pokhariya" />
+    <meta name="description" content="Full-stack developer, second-year student. Education, projects and skills." />
+    <style>
+      @font-face {
+        font-family: 'Newsreader';
+        src: url('../src/assets/fonts/Newsreader72pt-Regular.ttf');
+      }
+      @font-face {
+        font-family: 'IBM Plex Sans';
+        font-weight: 400;
+        src: url('fonts/IBMPlexSans-Regular.woff2');
+      }
+      @font-face {
+        font-family: 'IBM Plex Sans';
+        font-weight: 600;
+        src: url('fonts/IBMPlexSans-SemiBold.woff2');
+      }
+
+      @page {
+        size: A4;
+        margin: 0;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      :root {
+        --ink: #161513;
+        --muted: #55524b;
+        --rule: #cfccc2;
+        --accent: #b93a0a;
+      }
+
+      body {
+        width: 210mm;
+        margin: 0 auto;
+        padding: 14mm 17mm 12mm;
+        background: #fff;
+        color: var(--ink);
+        font: 400 9.6pt/1.42 'IBM Plex Sans', 'Segoe UI', sans-serif;
+        /* Joined letters (fi, fl) can come out wrong when software reads the PDF. */
+        font-variant-ligatures: none;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: underline;
+        text-decoration-color: var(--accent);
+        text-decoration-thickness: 0.6pt;
+        text-underline-offset: 1.6pt;
+      }
+
+      h1,
+      h2 {
+        font-family: 'Newsreader', Georgia, serif;
+        font-weight: 400;
+      }
+
+      h1 {
+        font-size: 29pt;
+        line-height: 1;
+        letter-spacing: -0.02em;
+      }
+
+      .intro {
+        display: flex;
+        justify-content: space-between;
+        align-items: last baseline;
+        gap: 8mm;
+      }
+
+      .role {
+        margin-top: 2.8mm;
+        color: var(--muted);
+        font-size: 10.4pt;
+      }
+
+      .contact {
+        list-style: none;
+        text-align: right;
+      }
+
+      .contact li + li {
+        margin-top: 0.4mm;
+      }
+
+      .summary {
+        margin-top: 4.5mm;
+      }
+
+      section {
+        margin-top: 5mm;
+      }
+
+      h2 {
+        padding-bottom: 1mm;
+        border-bottom: 0.6pt solid var(--rule);
+        font-size: 14pt;
+        line-height: 1.15;
+        letter-spacing: -0.01em;
+      }
+
+      article {
+        margin-top: 2.7mm;
+        break-inside: avoid;
+      }
+
+      .top {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 6mm;
+      }
+
+      h3 {
+        font-size: 10.2pt;
+        font-weight: 600;
+      }
+
+      h3 span {
+        font-size: 9.6pt;
+        font-weight: 400;
+      }
+
+      h3 span,
+      .when,
+      .stack {
+        color: var(--muted);
+      }
+
+      .when {
+        flex: none;
+      }
+
+      article ul {
+        margin-top: 0.7mm;
+        padding-left: 4mm;
+      }
+
+      article li {
+        padding-left: 0.6mm;
+      }
+
+      article li + li {
+        margin-top: 0.35mm;
+      }
+
+      li::marker {
+        color: var(--accent);
+      }
+
+      .skills {
+        display: grid;
+        grid-template-columns: max-content 1fr;
+        gap: 0.5mm 5mm;
+        margin-top: 2.4mm;
+      }
+
+      .skills dt {
+        font-weight: 600;
+      }
+
+      /* On screen only: a sheet of A4 on a grey desk, to see how much room is left. */
+      @media screen {
+        html {
+          background: #e4e2da;
+        }
+
+        body {
+          min-height: 297mm;
+          margin: 8mm auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="intro">
+        <div>
+          <h1>Aman Pokhariya</h1>
+          <p class="role">Full-stack developer · Bengaluru, India</p>
+        </div>
+        <ul class="contact">
+          <li><a href="mailto:amanpokheriya@gmail.com">amanpokheriya@gmail.com</a></li>
+          <li><a href="https://aman-pokhariya.github.io">aman-pokhariya.github.io</a></li>
+          <li><a href="https://github.com/aman-pokhariya">github.com/aman-pokhariya</a></li>
+          <li><a href="https://www.linkedin.com/in/aman-pokhariya-671104309">linkedin.com/in/aman-pokhariya-671104309</a></li>
+        </ul>
+      </div>
+      <p class="summary">
+        Second-year student who builds complete web applications, from the database to the interface, and puts them
+        online. Looking for a full-stack internship.
+      </p>
+    </header>
+
+    <section>
+      <h2>Education</h2>
+      <article>
+        <div class="top">
+          <h3>Scaler School of Technology, Bengaluru</h3>
+          <p class="when">2025 – 2029</p>
+        </div>
+        <p>4-year undergraduate programme in Computer Science</p>
+      </article>
+      <article>
+        <div class="top">
+          <h3>Indian Institute of Technology Madras</h3>
+          <p class="when">In progress</p>
+        </div>
+        <p>BS in Data Science and Applications, studied online alongside Scaler, now at the diploma level</p>
+      </article>
+    </section>
+
+    <section>
+      <h2>Projects</h2>
+      <article>
+        <div class="top">
+          <h3>CampusSwap <span>· solo project · <a href="https://campus-swap-ivory.vercel.app">live app</a> · <a href="https://github.com/aman-pokhariya/CampusSwap">code</a></span></h3>
+          <p class="when">2026</p>
+        </div>
+        <p class="stack">React, Redux Toolkit, Node.js, Express, MongoDB, Socket.io, Tailwind CSS</p>
+        <ul>
+          <li>Built and deployed a marketplace where verified students sell, rent, swap and give things away, with chat, offers and a QR-code handover.</li>
+          <li>Wrote the REST API behind it: 59 endpoints, with input checked on the server and rate limits for each account.</li>
+          <li>Prevented two buyers from reserving the same item at once: each step of a deal is a conditional MongoDB update, undone if a later step fails.</li>
+          <li>Stored handover codes only as HMACs; each code stops working after 10 minutes or five wrong tries.</li>
+        </ul>
+      </article>
+      <article>
+        <div class="top">
+          <h3>Courtside <span>· solo project · <a href="https://aman-pokhariya.github.io/work/courtside">video</a> · <a href="https://github.com/aman-pokhariya/courtside">code</a></span></h3>
+          <p class="when">2026</p>
+        </div>
+        <p class="stack">React, Three.js, React Three Fiber, Node.js, Express, MongoDB, WebSockets</p>
+        <ul>
+          <li>Built a portfolio you can play: a 3D basketball court where making a shot opens a project.</li>
+          <li>Added a private dashboard with two-factor login; one set of API and form code manages six kinds of content.</li>
+          <li>Wrote 68 automated tests: 46 for the server and 22 for the game’s camera, shots and crowd.</li>
+        </ul>
+      </article>
+      <article>
+        <div class="top">
+          <h3>ShopKart <span>· course project · <a href="https://github.com/aman-pokhariya/ShopKart">code</a></span></h3>
+          <p class="when">2026</p>
+        </div>
+        <p class="stack">React, Node.js, Express, MongoDB, Razorpay</p>
+        <ul>
+          <li>Built an online store in six stages, from sign-up and search to cart, checkout and order history.</li>
+          <li>Made the server recheck prices and stock, and accept a Razorpay test payment only if its signature is valid.</li>
+        </ul>
+      </article>
+      <article>
+        <div class="top">
+          <h3>UNIX shell in Java <span>· <a href="https://github.com/aman-pokhariya/java_unix_shell">code</a></span></h3>
+          <p class="when">2026</p>
+        </div>
+        <ul>
+          <li>Wrote a shell with quoting, pipes, output redirection and background jobs for the CodeCrafters challenge.</li>
+        </ul>
+      </article>
+    </section>
+
+    <section>
+      <h2>Hackathon</h2>
+      <article>
+        <div class="top">
+          <h3>OpenEnv AI Hackathon <span>· Meta, Hugging Face, PyTorch · team project · <a href="https://github.com/aman-pokhariya/open-env-meta-me">code</a></span></h3>
+          <p class="when">April 2026</p>
+        </div>
+        <ul>
+          <li>With a team, built a Python market simulation, packaged with Docker, to train and score AI trading agents.</li>
+        </ul>
+      </article>
+    </section>
+
+    <section>
+      <h2>Skills</h2>
+      <dl class="skills">
+        <dt>Languages</dt>
+        <dd>Java, JavaScript, HTML, CSS</dd>
+        <dt>Frontend</dt>
+        <dd>React, Redux Toolkit, Tailwind CSS, Three.js</dd>
+        <dt>Backend</dt>
+        <dd>Node.js, Express, Spring Boot, MongoDB, Socket.io</dd>
+        <dt>Tools</dt>
+        <dd>Git, GitHub, Vercel, Render</dd>
+        <dt>Fundamentals</dt>
+        <dd>Data structures and algorithms, object-oriented programming</dd>
+        <dt>Practice</dt>
+        <dd>
+          <a href="https://leetcode.com/u/Aman_Pokhariya10519/">LeetCode</a>, 144 problems solved ·
+          <a href="https://codeforces.com/profile/AmanPokhariya">Codeforces</a>, 39 solved
+        </dd>
+      </dl>
+    </section>
+  </body>
+</html>

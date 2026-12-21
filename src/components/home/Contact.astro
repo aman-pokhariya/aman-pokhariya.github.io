@@ -2,6 +2,7 @@
 import { profile } from '../../data/profile';
 import CopyEmailButton from '../CopyEmailButton.astro';
 import Icon from '../Icon.astro';
+import NewTabLink from '../NewTabLink.astro';
 import SectionHeading from '../SectionHeading.astro';
 
 interface Props {
@@ -30,10 +31,10 @@ const { number } = Astro.props;
           profile.socials.map((social) => (
             <li>
               <span class="label">{social.label}</span>
-              <a class="arrow-link" href={social.href}>
+              <NewTabLink class="arrow-link" href={social.href}>
                 {social.handle}
                 <Icon name="arrow-up-right" />
-              </a>
+              </NewTabLink>
             </li>
           ))
         }
@@ -41,10 +42,10 @@ const { number } = Astro.props;
           profile.resume && (
             <li>
               <span class="label">Résumé</span>
-              <a class="arrow-link" href={profile.resume} data-goatcounter-click="resume">
-                Download PDF
-                <Icon name="download" />
-              </a>
+              <NewTabLink class="arrow-link" href={profile.resume} data-goatcounter-click="resume">
+                Open PDF
+                <Icon name="arrow-up-right" />
+              </NewTabLink>
             </li>
           )
         }

@@ -27,6 +27,3 @@ export const slugify = (text: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, '');
-
-/** Is a link on another site? Those get an arrow pointing out of the page. */
-export const isExternal = (href: string) => /^https?:\/\//.test(href);

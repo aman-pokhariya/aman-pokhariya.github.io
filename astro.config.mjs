@@ -1,10 +1,33 @@
 // @ts-check
+import { satteri } from '@astrojs/markdown-satteri';
 import sitemap from '@astrojs/sitemap';
 import { defineConfig, fontProviders } from 'astro/config';
 
 // The address the finished site lives at. It's used for canonical links, the
 // sitemap and link previews, so change it if you deploy somewhere else.
 const SITE = 'https://aman-pokhariya.github.io';
+
+// Markdown has no way to say "open this link in a new tab", so this small plugin
+// does it for every link to another website (or to a demo) in a project's text.
+// It writes the same HTML as src/components/NewTabLink.astro.
+/** @type {import('satteri').HastPluginDefinition} */
+const linksInNewTab = {
+  name: 'links-in-new-tab',
+  element: {
+    filter: ['a'],
+    visit(link, page) {
+      if (!/^(https?:|\/demos\/)/.test(String(link.properties.href))) return;
+      page.setProperty(link, 'target', '_blank');
+      page.setProperty(link, 'rel', 'noopener');
+      page.appendChild(link, {
+        type: 'element',
+        tagName: 'span',
+        properties: { className: ['visually-hidden'] },
+        children: [{ type: 'text', value: ' (opens in a new tab)' }],
+      });
+    },
+  },
+};
 
 export default defineConfig({
   site: SITE,
@@ -57,6 +80,7 @@ export default defineConfig({
   ],
 
   markdown: {
+    processor: satteri({ hastPlugins: [linksInNewTab] }),
     // Code blocks get both a light and a dark colour set; global.css picks one.
     shikiConfig: {
       themes: { light: 'vitesse-light', dark: 'vitesse-dark' },

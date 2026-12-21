@@ -1,9 +1,10 @@
 ---
 import Icon from '../../components/Icon.astro';
+import NewTabLink from '../../components/NewTabLink.astro';
 import { profile } from '../../data/profile';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { CATEGORIES } from '../../lib/taxonomy';
-import { getWork, isExternal, pad, slugify, workUrl } from '../../lib/work';
+import { getWork, pad, slugify, workUrl } from '../../lib/work';
 
 const work = await getWork();
 
@@ -89,16 +90,16 @@ const filterCss = filters
                 </p>
                 <p class="links">
                   {live && (
-                    <a class="arrow-link" href={live}>
+                    <NewTabLink class="arrow-link" href={live}>
                       Live<span class="visually-hidden"> site of {title}</span>
-                      <Icon name={isExternal(live) ? 'arrow-up-right' : 'arrow-right'} />
-                    </a>
+                      <Icon name="arrow-up-right" />
+                    </NewTabLink>
                   )}
                   {code && (
-                    <a class="arrow-link" href={code}>
+                    <NewTabLink class="arrow-link" href={code}>
                       Code<span class="visually-hidden"> of {title}</span>
                       <Icon name="arrow-up-right" />
-                    </a>
+                    </NewTabLink>
                   )}
                 </p>
               </li>

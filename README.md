@@ -21,6 +21,7 @@ npm run dev       # opens the site at http://localhost:4321 and reloads as you e
 | `npm run check`   | Checks the TypeScript and every project file for mistakes           |
 | `npm run build`   | Builds the finished site into `dist/`                                |
 | `npm run preview` | Serves `dist/` locally, to see exactly what will be published        |
+| `npm test`        | Builds the site and runs the automatic tests (see [Tests](#tests))   |
 
 ## Changing the content
 
@@ -28,7 +29,8 @@ Most changes are text, not code.
 
 | To change…                                                      | Edit                             |
 | :-------------------------------------------------------------- | :------------------------------- |
-| Name, headline, intro, About text, status line, email, links, CV | `src/data/profile.ts`            |
+| Name, headline, intro, About text, status line, email, links    | `src/data/profile.ts`            |
+| The résumé (see the steps at the top of the file)               | `resume/resume.html`, then print it over `public/Aman-Pokhariya-Resume.pdf` |
 | The Toolkit list                                                | `src/data/toolkit.ts`            |
 | Education (the section stays hidden while the list is empty)    | `src/data/education.ts`          |
 | Projects                                                        | `src/content/work/*.md`          |
@@ -133,7 +135,9 @@ src/
   pages/og/           makes the link-preview image of each project
   scripts/            small browser scripts: theme, command menu, copy buttons, video, clock
   styles/global.css   colours, type, spacing and shared styles
-public/               files published as they are: favicons, preview image, videos, demos
+public/               files published as they are: favicons, preview image, videos, demos, résumé PDF
+resume/               the résumé as an HTML page, which prints to the PDF
+tests/                the automatic tests, and the small server they use
 ```
 
 Some details worth knowing:
@@ -147,14 +151,26 @@ Some details worth knowing:
 - **No-JavaScript features.** The project filter on `/work` is radio buttons and CSS `:has()`. The header line, the
   reading bar on project pages and the way blocks fade in as you scroll are CSS scroll-driven animations. Page changes
   cross-fade with the browser's View Transitions.
+- **Hero drawing.** On wide screens, a drawing beside the introduction (`src/components/home/HeroFigure.astro`) draws
+  itself once, then shows one request going from the browser to the API and MongoDB and back, with a caption for each
+  step. It's an inline SVG moved by CSS only, and a few lines of JavaScript pause it while it's scrolled out of sight.
+  Phones and narrow windows don't show it.
 - **Motion.** Drawings move when you hover over a project, and the big one on each project page moves on its own. Add the
   class `appear` to anything that should fade in on scroll. Visitors who turn on reduced motion in their system settings
   get a still site: nothing slides, turns, fades in or moves, and pages switch without the cross-fade.
 - **Link previews.** The picture shown when a project is shared on WhatsApp or LinkedIn is made during the build from the
   project's title and its cover. Try one at `/og/campusswap.jpg`. To restyle them all, edit
   `src/components/PreviewImage.astro`.
-- **Lately on GitHub.** The list is read from GitHub's public API while the site is built, so visitors never contact
-  GitHub themselves. If GitHub can't be reached, the section is left out and everything else is built as usual.
+- **Links in a new tab.** Links to other websites (GitHub, LinkedIn, live sites), to the demos and to the résumé open in
+  a new tab, so the portfolio stays open behind them. They use `src/components/NewTabLink.astro`, which also tells
+  screen readers "opens in a new tab"; links in the Markdown files get the same from a small plugin in
+  `astro.config.mjs`. The pages of this site, project pages included, open in the same tab, so the Back button and the
+  cross-fade between pages work.
+- **Lately on GitHub.** The calendar of green squares and the list of repositories are read from GitHub while the site
+  is built, so visitors never contact GitHub themselves. If GitHub can't be reached, the section is left out and
+  everything else is built as usual. GitHub only counts a commit in the calendar when its email address belongs to your
+  GitHub account (Settings → Emails); private repositories count once "Private contributions" is switched on in your
+  profile.
 - **Visitor counting.** Off by default. With a [GoatCounter](https://www.goatcounter.com) code in `profile.ts`, page
   views and clicks on the live, source, video and résumé links are counted, without cookies. The footer's wording changes
   with it.
@@ -164,9 +180,10 @@ Some details worth knowing:
 
 ### GitHub Pages (set up already)
 
-`.github/workflows/deploy.yml` checks, builds and publishes the site every time you push to `main`, and once every night
-to refresh the GitHub list. If nothing happens in the repository for 60 days, GitHub pauses the nightly run; you can turn
-it on again in the **Actions** tab.
+`.github/workflows/deploy.yml` checks, builds, tests and publishes the site every time you push to `main`, and once
+every night to refresh the GitHub section. If a test fails, nothing is published and the live site stays as it was. If
+nothing happens in the repository for 60 days, GitHub pauses the nightly run; you can turn it on again in the
+**Actions** tab.
 
 1. Name the repository `aman-pokhariya.github.io`, so the site lives at https://aman-pokhariya.github.io. (With any
    other name it's served from a sub-folder, and `astro.config.mjs` would need a `base` setting.)
@@ -178,6 +195,34 @@ it on again in the **Actions** tab.
 Import the repository on vercel.com; the settings are detected automatically. `vercel.json` makes addresses like
 `/work/campusswap` work without `.html`. Change `site` in `astro.config.mjs` to the new address, so links in the
 sitemap and in link previews point to the right place.
+
+## Tests
+
+`npm test` builds the site, then a robot ([Playwright](https://playwright.dev)) opens it in Microsoft Edge and goes
+through three checklists in `tests/`. Every test runs twice, on a laptop-sized and a phone-sized screen, and the whole
+run takes about a minute.
+
+| File                | What it checks                                                                                  |
+| :------------------ | :---------------------------------------------------------------------------------------------- |
+| `pages.spec.ts`     | Every page opens with one heading, all its pictures, no errors and nothing wider than the screen; every link inside the site leads somewhere; new-tab links follow the rule above; link previews, the 404 page and the résumé PDF exist |
+| `features.spec.ts`  | Projects open in the same tab; the hero drawing (moving, resting out of sight, still for reduced motion); the theme switch (and that it's remembered), the command menu, the work filter, every video and every copy button |
+| `calendar.spec.ts`  | Reading GitHub's two kinds of answer, with made-up samples, and that the calendar adds up        |
+
+New projects and pages are tested automatically, because the list of pages is read from `dist/`. The tests never visit
+other websites: links to them get an empty page instead, so the result doesn't depend on GitHub or LinkedIn being up.
+
+```sh
+npm test                        # build, then run everything
+npx playwright test             # run again without building
+npx playwright test --ui        # a window where you can watch each step
+npx playwright test -g "menu"   # only the tests with "menu" in their name
+```
+
+When a test fails, the message names the page and what was expected, and `test-results/` has a picture of the screen
+at that moment. On GitHub, the failed run has a **test-report** download at the bottom of its page.
+
+Edge comes with Windows and is installed on GitHub's computers too, so there's nothing extra to download. With only
+Chrome, change `channel` in `playwright.config.ts` to `'chrome'`.
 
 ## A note on `npm audit`
 

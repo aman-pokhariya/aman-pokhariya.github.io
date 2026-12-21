@@ -4,6 +4,7 @@
 import type { Work } from '../lib/work';
 import CopyButton from './CopyButton.astro';
 import Icon from './Icon.astro';
+import NewTabLink from './NewTabLink.astro';
 
 interface Props {
   /** The project's id, like "campusswap". */
@@ -53,10 +54,10 @@ const rows = [
 
   {
     live && (
-      <a class="button button--primary no-print" href={live} data-goatcounter-click={`live-${id}`}>
+      <NewTabLink class="button button--primary no-print" href={live} data-goatcounter-click={`live-${id}`}>
         Open {title}
         <Icon name="arrow-up-right" />
-      </a>
+      </NewTabLink>
     )
   }
 </section>

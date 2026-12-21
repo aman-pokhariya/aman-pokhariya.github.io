@@ -1,5 +1,6 @@
 # Publishes the site to GitHub Pages every time you push to the main branch, and
-# once every night.
+# once every night. The tests run first: if something is broken, nothing is
+# published and the live site stays as it was.
 # One-time setup: on GitHub, open the repository's Settings → Pages and set
 # "Source" to "GitHub Actions".
 name: Deploy
@@ -49,6 +50,21 @@ jobs:
           # into the low limit for anonymous visitors. GitHub makes this key for
           # each run, and it only works while the run lasts.
           GITHUB_TOKEN: ${{ github.token }}
+
+      # A robot opens the site that was just built and goes through the checklists in
+      # tests/. One failure stops the job here.
+      - name: Test
+        id: test
+        run: npx playwright test
+
+      # What went wrong, with pictures. Download it from the bottom of the run's page.
+      - name: Keep the test report
+        if: ${{ failure() && steps.test.conclusion == 'failure' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-report
+          path: playwright-report
+          retention-days: 7
 
       - uses: actions/upload-pages-artifact@v5
         with:

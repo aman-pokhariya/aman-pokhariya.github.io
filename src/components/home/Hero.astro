@@ -4,6 +4,8 @@ import { typeset } from '../../lib/typography';
 import CopyEmailButton from '../CopyEmailButton.astro';
 import Icon from '../Icon.astro';
 import LocalTime from '../LocalTime.astro';
+import NewTabLink from '../NewTabLink.astro';
+import HeroFigure from './HeroFigure.astro';
 
 // Words wrapped in *asterisks* in the headline are set in italics.
 const headline = typeset(profile.headline).split(/\*(.+?)\*/);
@@ -28,24 +30,28 @@ const headline = typeset(profile.headline).split(/\*(.+?)\*/);
       {
         profile.socials.map((social) => (
           <li>
-            <a class="arrow-link" href={social.href}>
+            <NewTabLink class="arrow-link" href={social.href}>
               {social.label}
               <Icon name="arrow-up-right" />
-            </a>
+            </NewTabLink>
           </li>
         ))
       }
       {
         profile.resume && (
           <li>
-            <a class="arrow-link" href={profile.resume} data-goatcounter-click="resume">
+            <NewTabLink class="arrow-link" href={profile.resume} data-goatcounter-click="resume">
               Résumé
-              <Icon name="download" />
-            </a>
+              <Icon name="arrow-up-right" />
+            </NewTabLink>
           </li>
         )
       }
     </ul>
+  </div>
+
+  <div class="drawing reveal no-print" style="--i: 3">
+    <HeroFigure />
   </div>
 
   <dl class="facts reveal" style="--i: 4">
@@ -174,6 +180,41 @@ const headline = typeset(profile.headline).split(/\*(.+?)\*/);
     to {
       opacity: 0;
       scale: 1.6;
+    }
+  }
+
+  /* The drawing needs room beside the text, so it only shows on wide screens. */
+  .drawing {
+    display: none;
+  }
+
+  @media (min-width: 72rem) {
+    /* The headline keeps the full width. Below it, the introduction and the
+       buttons take 7 of the 12 columns and the drawing the other 5. */
+    .hero {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--col-gap);
+    }
+
+    .eyebrow,
+    h1,
+    .facts {
+      grid-column: 1 / -1;
+    }
+
+    .intro,
+    .actions {
+      grid-column: 1 / span 7;
+    }
+
+    .drawing {
+      display: block;
+      grid-column: 8 / -1;
+      grid-row: 3 / span 2;
+      /* Its top is level with the introduction's. Its bottom may reach 4rem into
+         the space above the facts, so it doesn't push them down. */
+      margin: clamp(1.5rem, 3vw, 2rem) 0 -4rem;
     }
   }
 
