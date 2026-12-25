@@ -3,7 +3,7 @@ title: Smart Job Tracker
 summary: A React and Vite dashboard for tracking job applications from wishlist to offer, with filters and progress charts.
 category: Frontend
 stack: [React, Vite, JavaScript, CSS]
-order: 7
+order: 8
 code: https://github.com/aman-pokhariya/smart-job-tracker
 figure: kanban
 ---

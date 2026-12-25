@@ -3,11 +3,11 @@ title: Courtside
 summary: A portfolio you can play. Walk a 3D basketball court, pick a project from the ball rack and sink a shot to open it.
 category: Full-stack
 stack: [React, Three.js, React Three Fiber, Node.js, Express, MongoDB, WebSockets]
-order: 2
-featured: true
+order: 5
+featured: false
 year: 2026
 role: Solo project, design to deployment
-code: https://github.com/aman-pokhariya/courtside
+code: https://github.com/aman-pokhariya/courtside/tree/ad744698f2b169b0653cb69069799490e074fd01
 figure: court
 cover: ../../assets/work/courtside.webp
 coverAlt: A player in a dark 3D arena, seen from behind, shoots a gold basketball towards the hoop
@@ -22,6 +22,8 @@ video:
 Courtside began as my portfolio and became the biggest thing I've built. The front door is a 3D basketball arena: you walk a player around a court with regulation proportions, pick a project from the ball rack and shoot to open it. Behind it is a full MERN application with a private dashboard, so every project, skill and post on the court is real data rather than hard-coded scenery.
 
 For visitors who would rather just read, a classic scrolling view is one click away.
+
+The court has since become a game of its own, [Courtside Legends](/work/courtside-legends), in the same repository. This page is about the portfolio it started as, and "Source code" opens that version.
 
 ## How it plays
 
@@ -79,4 +81,4 @@ Visitors never sign up and nothing identifies them. Views and visits are anonymo
 
 ## What I learned
 
-Courtside taught me more than any tutorial: 3D maths, real-time servers, careful authentication, and how to keep a large codebase organised. It also taught me that a portfolio's first job is to be read quickly. That's why the site you're reading now is deliberately quiet, and Courtside carries on as what it's best at: a playground.
+Courtside taught me more than any tutorial: 3D maths, real-time servers, careful authentication, and how to keep a large codebase organised. It also taught me that a portfolio's first job is to be read quickly. That's why the site you're reading now is deliberately quiet, and the court carries on as what it's best at: a game.

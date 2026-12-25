@@ -3,7 +3,7 @@ title: StudySphere
 summary: A study organiser built in plain HTML, CSS and JavaScript that keeps subject notes and attachments in the browser, with no backend.
 category: Frontend
 stack: [HTML, CSS, JavaScript, LocalStorage]
-order: 9
+order: 10
 code: https://github.com/aman-pokhariya/EndTerm-Project
 figure: notes
 ---

@@ -3,7 +3,7 @@ title: CodeBuddy
 summary: A React code review and learning tool that helps beginners spot mistakes in their code through structured, specific feedback.
 category: Frontend
 stack: [React, JavaScript, CSS]
-order: 6
+order: 7
 code: https://github.com/aman-pokhariya/CodeBuddy
 figure: code
 ---

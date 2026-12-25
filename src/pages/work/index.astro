@@ -68,7 +68,7 @@ const filterCss = filters
       <ol class="rows" role="list">
         {
           work.map((entry, index) => {
-            const { title, summary, category, stack, live, code } = entry.data;
+            const { title, summary, category, stack, live, liveLabel, code } = entry.data;
             return (
               <li class="row" data-category={slugify(category)}>
                 <span class="number label">{pad(index + 1)}</span>
@@ -91,7 +91,7 @@ const filterCss = filters
                 <p class="links">
                   {live && (
                     <NewTabLink class="arrow-link" href={live}>
-                      Live<span class="visually-hidden"> site of {title}</span>
+                      {liveLabel ?? 'Live'}<span class="visually-hidden">{liveLabel ? ':' : ' site of'} {title}</span>
                       <Icon name="arrow-up-right" />
                     </NewTabLink>
                   )}

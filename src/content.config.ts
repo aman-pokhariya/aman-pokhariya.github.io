@@ -26,6 +26,8 @@ const work = defineCollection({
       year: z.number().int().optional(),
       role: z.string().optional(),
       live: link.optional(),
+      // What that link is called. Leave it out for "Live site"; a game says "Play".
+      liveLabel: z.string().max(12).optional(),
       code: link.optional(),
       // The drawing on the project's cover plate (see src/components/Figure.astro).
       // The "layers" drawing also takes its box labels, top to bottom, and an

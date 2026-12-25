@@ -54,11 +54,12 @@ title: Weather App
 summary: One sentence about what it does, at most 170 characters.
 category: Frontend # Full-stack, Systems, Simulation, Frontend or Early work
 stack: [React, TypeScript, OpenWeather API]
-order: 13 # its place in every list; lower numbers come first
+order: 14 # its place in every list; lower numbers come first
 featured: false # true also puts it on the home page
 year: 2026 # optional
 role: Solo project # optional
 live: https://weather.example.com # optional
+liveLabel: Try it # optional; without it the link says "Live site"
 code: https://github.com/aman-pokhariya/weather-app # optional
 figure: code # the line drawing on its cover
 ---

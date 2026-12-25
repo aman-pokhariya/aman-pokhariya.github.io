@@ -436,6 +436,10 @@ hr {
   tab-size: 2;
 }
 
+.prose pre code {
+  font-family: inherit;
+}
+
 .prose blockquote {
   padding-left: 1.25rem;
   border-left: 2px solid var(--accent);

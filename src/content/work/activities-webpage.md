@@ -3,7 +3,7 @@ title: Activities Webpage
 summary: An early HTML exercise in structuring a page, with an About Me section and a footer.
 category: Early work
 stack: [HTML]
-order: 12
+order: 13
 code: https://github.com/aman-pokhariya/Activities
 figure: markup
 ---

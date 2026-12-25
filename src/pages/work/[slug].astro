@@ -30,7 +30,7 @@ interface Props {
 }
 
 const { entry, number, previous, next } = Astro.props;
-const { title, summary, category, stack, year, role, live, code, video, demo } = entry.data;
+const { title, summary, category, stack, year, role, live, liveLabel, code, video, demo } = entry.data;
 const { Content, headings } = await render(entry);
 // Longer write-ups get a small "On this page" list beside the text.
 const sections = headings.filter((heading) => heading.depth === 2);
@@ -88,7 +88,7 @@ const sections = headings.filter((heading) => heading.depth === 2);
               <dd class="links">
                 {live && (
                   <NewTabLink class="arrow-link" href={live} data-goatcounter-click={`live-${entry.id}`}>
-                    Live site
+                    {liveLabel ?? 'Live site'}<span class="visually-hidden">{liveLabel ? ':' : ' of'} {title}</span>
                     <Icon name="arrow-up-right" />
                   </NewTabLink>
                 )}

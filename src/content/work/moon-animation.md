@@ -3,7 +3,7 @@ title: Moon Animation
 summary: The Moon orbiting the Earth, made with only HTML and CSS keyframes and not a single line of JavaScript.
 category: Early work
 stack: [HTML, CSS]
-order: 10
+order: 11
 live: /demos/moon.html
 figure: orbit
 ---

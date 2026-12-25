@@ -3,7 +3,7 @@ title: OpenEnv Market Intelligence
 summary: A containerised Python simulation that models market dynamics as a Markov decision process, for training and scoring autonomous agents.
 category: Simulation
 stack: [Python, Docker, Reinforcement learning]
-order: 5
+order: 6
 code: https://github.com/aman-pokhariya/open-env-meta-me
 figure: loop
 ---

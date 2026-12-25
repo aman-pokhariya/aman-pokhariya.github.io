@@ -22,7 +22,7 @@ const featured = work.filter((entry) => entry.data.featured);
       {
         featured.map((entry) => {
           const number = work.indexOf(entry) + 1;
-          const { title, summary, category, stack, live, code } = entry.data;
+          const { title, summary, category, stack, live, liveLabel, code } = entry.data;
           return (
             <li class="entry appear">
               {/* The picture repeats the title link, so it's hidden from screen
@@ -49,7 +49,7 @@ const featured = work.filter((entry) => entry.data.featured);
                   {live && (
                     <li>
                       <NewTabLink class="arrow-link" href={live} data-goatcounter-click={`live-${entry.id}`}>
-                        Live site<span class="visually-hidden"> of {title}</span>
+                        {liveLabel ?? 'Live site'}<span class="visually-hidden">{liveLabel ? ':' : ' of'} {title}</span>
                         <Icon name="arrow-up-right" />
                       </NewTabLink>
                     </li>

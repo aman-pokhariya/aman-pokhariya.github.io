@@ -3,7 +3,7 @@ title: NotifyMe
 summary: A BuildDay prototype that asks for permission and then sends a custom desktop notification straight from the browser.
 category: Early work
 stack: [HTML, CSS, JavaScript, Notifications API]
-order: 11
+order: 12
 code: https://github.com/aman-pokhariya/BuildDay
 figure: notification
 ---
